@@ -29,7 +29,12 @@ export default async (req) => {
       return Response.json({ error: 'transcription failed' }, { status: 502 });
     }
     const d = await r.json();
-    return Response.json({ text: (d.text || '').trim(), language: d.language || '' });
+    // Segments Whisper was unsure about (low confidence) are sent back so Epigram can ask to repeat them.
+    const unclear = (Array.isArray(d.segments) ? d.segments : [])
+      .filter(s => s && s.text && s.text.trim() && (s.avg_logprob < -0.9 || s.compression_ratio > 2.6) && s.no_speech_prob < 0.6)
+      .map(s => s.text.trim())
+      .slice(0, 3);
+    return Response.json({ text: (d.text || '').trim(), language: d.language || '', unclear });
   } catch (e) {
     console.error('Groq STT error', e.message);
     return Response.json({ error: 'transcription failed' }, { status: 502 });

@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <title>Epigram</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -11,12 +15,12 @@
    IDEA: a smooth brown stone that glows at its edge when it talks or listens
    PICTURE: the brown squircle "epigram", a running light around its edge (gold = speaking, blue = listening)
    COLOUR and TYPE: plain white, mocha brown #5a3e2b, gold #e2a94b, sky #5aa6ff; Plus Jakarta Sans
-   LAYOUT: centred column — modes, the box, status, the last turn, a thin type-instead line */
-:root{--bg:#ffffff;--ink:#1d1a17;--soft:#8a837c;--line:#ece8e3;--brown:#5a3e2b;--brown2:#6e4c35;--gold:#e2a94b;--sky:#5aa6ff;--fix:#b4553a}
+   LAYOUT: centred column — modes, the box, status + session meter, the last turn, a thin type-instead line */
+:root{--bg:#ffffff;--ink:#1d1a17;--soft:#8a837c;--line:#ece8e3;--tint:#f7f4f0;--brown:#5a3e2b;--brown2:#6e4c35;--gold:#c98a1f;--goldl:#e2a94b;--sky:#5aa6ff;--bad:#c4492f}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
-button,input{font:inherit;color:inherit}
+button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0}
 :focus-visible{outline:2px solid var(--brown);outline-offset:3px;border-radius:8px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -28,7 +32,7 @@ button{cursor:pointer;background:none;border:0}
 .top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .modes{display:flex;gap:4px}
 .modes button{min-height:44px;padding:0 12px;font-size:14px;color:var(--soft);border-radius:999px}
-.modes button[aria-pressed=true]{color:var(--ink);background:#f5f2ee;font-weight:600}
+.modes button[aria-pressed=true]{color:var(--ink);background:var(--tint);font-weight:600}
 .link{min-height:44px;padding:0 6px;font-size:14px;color:var(--soft)}
 .link:hover,.modes button:hover{color:var(--ink)}
 </style>
@@ -43,30 +47,33 @@ button{cursor:pointer;background:none;border:0}
 </header>
 
 <style>
-.stage{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:28px 0 12px}
-.box{position:relative;width:min(300px,70vw);aspect-ratio:1;--lvl:0;border-radius:30%;-webkit-tap-highlight-color:transparent}
+.stage{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 0 12px}
+.box{position:relative;width:min(280px,66vw);aspect-ratio:1;--lvl:0;border-radius:30%;-webkit-tap-highlight-color:transparent}
 .box svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .shape{fill:url(#stone);filter:drop-shadow(0 18px 30px rgba(90,62,43,.28))}
 .track{fill:none;stroke:rgba(255,255,255,.08);stroke-width:5}
 .run{fill:none;stroke-width:6;stroke-linecap:round;stroke-dasharray:180 820;opacity:0;transition:opacity .4s}
-.run.b{stroke-dashoffset:-500}
 .word{position:absolute;inset:0;display:grid;place-items:center;color:#f6ede4;font-size:clamp(30px,8vw,40px);font-weight:500;letter-spacing:.02em;pointer-events:none}
 .halo{position:absolute;inset:-6%;border-radius:32%;opacity:0;transition:opacity .4s;pointer-events:none}
 .box[data-s=speaking] .run{opacity:1;stroke:url(#goldG);animation:go 2.2s linear infinite}
-.box[data-s=speaking] .run.b{animation-delay:-1.1s}
 .box[data-s=speaking] .halo{opacity:.5;box-shadow:0 0 50px 6px rgba(226,169,75,.45)}
 .box[data-s=listening] .run{opacity:1;stroke:url(#skyG);animation:go 3.4s linear infinite}
-.box[data-s=listening] .run.b{animation-delay:-1.7s}
 .box[data-s=listening] .halo{opacity:calc(.25 + var(--lvl));box-shadow:0 0 calc(30px + var(--lvl) * 60px) 6px rgba(90,166,255,.45)}
-.box[data-s=thinking] .run.a{opacity:.7;stroke:url(#goldG);stroke-dasharray:60 940;animation:go 1.2s linear infinite}
-@keyframes go{to{stroke-dashoffset:-1000}}
 .box[data-s=listening] .run.b,.box[data-s=speaking] .run.b{animation-name:go2}
+.box[data-s=thinking] .run.a{opacity:.7;stroke:url(#goldG);stroke-dasharray:60 940;animation:go 1.2s linear infinite}
+.box[data-s=prep] .halo{opacity:1;animation:breathe 2.4s ease-in-out infinite;box-shadow:0 0 40px 4px rgba(226,169,75,.35)}
+@keyframes go{to{stroke-dashoffset:-1000}}
 @keyframes go2{from{stroke-dashoffset:-500}to{stroke-dashoffset:-1500}}
-.status{font-size:14px;color:var(--soft);min-height:1.5em;text-align:center;display:flex;align-items:center;gap:8px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--line)}
-[data-s=speaking]~.status .dot{background:var(--gold)}
+@keyframes breathe{50%{opacity:.3}}
+.status{font-size:14px;color:var(--soft);min-height:1.5em;text-align:center;display:flex;align-items:center;gap:8px;margin:0}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--line);flex:none}
+[data-s=speaking]~.status .dot{background:var(--goldl)}
 [data-s=listening]~.status .dot{background:var(--sky)}
-[data-s=thinking]~.status .dot{background:var(--brown2)}
+[data-s=thinking]~.status .dot,[data-s=prep]~.status .dot{background:var(--brown2)}
+.meter{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--soft)}
+.meter i{display:block;width:120px;height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+.meter i b{display:block;height:100%;width:0;background:var(--brown);transition:width .6s}
+.meter.done i b{background:var(--goldl)}
 </style>
 <main class="stage">
   <button class="box" id="box" data-s="idle" aria-label="Start or pause talking with Epigram">
@@ -81,22 +88,38 @@ button{cursor:pointer;background:none;border:0}
       <use href="#sq" class="shape"/>
       <use href="#sq" class="track"/>
       <use href="#sq" class="run a"/>
-      <use href="#sq" class="run b"/>
+      <use href="#sq" class="run b" style="stroke-dashoffset:-500"/>
     </svg>
     <span class="word">epigram</span>
   </button>
   <p class="status" id="status"><span class="dot"></span><span id="statusText">Tap epigram to start</span></p>
+  <div class="meter" id="meter"><i><b id="bar"></b></i><span id="left">5:00 left today</span></div>
 
 <style>
-.turn{width:100%;display:grid;gap:14px;min-height:120px}
+.turn{width:100%;display:grid;gap:14px;min-height:110px}
 .line{display:grid;gap:2px}
-.line b{font-size:12px;font-weight:600;color:var(--soft);letter-spacing:.02em}
-.line p{margin:0;font-size:17px;line-height:1.5}
+.line>b{font-size:12px;font-weight:600;color:var(--soft);letter-spacing:.02em}
+.line p{margin:0;font-size:17px;line-height:1.6}
 .line.you p{color:#4a4540}
-.line.fix p{color:var(--fix)}
-.line.fix small{display:block;font-size:14px;color:var(--soft);margin-top:2px}
+.bad{text-decoration:line-through wavy var(--bad);text-decoration-thickness:1.5px;color:var(--bad)}
+.good{color:var(--gold);font-weight:600}
+.why{font-size:14px;color:var(--soft)}
+.unclear{font-size:13px;color:var(--soft)}
 .line.ep p{font-size:18px}
 .line.say p{font-style:italic}
+.card{border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:var(--tint)}
+.card h3{margin:0 0 6px;font-size:13px;color:var(--soft);font-weight:600}
+.card p{margin:0}
+.band{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:15px}
+.band span:nth-child(even){font-weight:600;color:var(--brown);text-align:right;white-space:nowrap}
+.band small{grid-column:1/-1;color:var(--soft);font-size:13px}
+.sum h3{margin:12px 0 4px}
+.sum h3:first-child{margin-top:0}
+.sum ul{margin:0;padding-left:18px;font-size:15px}
+.sum li small{color:var(--soft)}
+.actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;background:var(--brown);color:#fff;font-weight:600;font-size:15px}
+.btn.ghost{background:transparent;color:var(--brown);border:1.5px solid var(--line)}
 .preview{font-size:13px;color:var(--soft);text-align:center;margin:0}
 </style>
   <section class="turn" id="turn" aria-live="polite"></section>
@@ -117,8 +140,8 @@ button{cursor:pointer;background:none;border:0}
 </div>
 
 <style>
-.notes{position:fixed;inset:0 0 0 auto;width:min(340px,88vw);background:#fff;border-left:1px solid var(--line);box-shadow:-20px 0 50px rgba(0,0,0,.08);padding:24px 22px;overflow-y:auto;transform:translateX(105%);transition:transform .3s;z-index:5}
-.notes.open{transform:none}
+.notes{position:fixed;inset:0 0 0 auto;width:min(340px,88vw);background:#fff;border-left:1px solid var(--line);box-shadow:-20px 0 50px rgba(0,0,0,.08);padding:24px 22px;overflow-y:auto;transform:translateX(105%);visibility:hidden;transition:transform .3s,visibility .3s;z-index:5}
+.notes.open{transform:none;visibility:visible}
 .notes header{display:flex;justify-content:space-between;align-items:center}
 .notes h2{font-size:22px;font-weight:600;margin:0}
 .notes h3{font-size:13px;color:var(--soft);font-weight:600;margin:22px 0 8px}
@@ -128,13 +151,51 @@ button{cursor:pointer;background:none;border:0}
 .notes .topic{font-size:16px;font-weight:600;margin:0}
 .empty{color:var(--soft);font-size:14px}
 </style>
-<aside class="notes" id="notes" aria-label="Today's notes">
+<aside class="notes" id="notes" aria-label="Notes">
   <header><h2>Today</h2><button class="link" id="closeNotes">Close</button></header>
   <p class="streak" id="streak"></p>
   <h3>Topic</h3><p class="topic" id="topic">Small talk</p>
+  <h3>Practise this sentence</h3><p id="repeat" class="empty">Your sentence for tomorrow appears after a session.</p>
   <h3>New words</h3><ul id="words"></ul>
   <h3>Mistakes to watch</h3><ul id="mistakes"></ul>
+  <h3>Settings</h3><button class="link" id="editProfile" style="padding:0">Edit profile, session length and reminder</button>
 </aside>
+
+<style>
+.sheet{position:fixed;inset:0;background:rgba(29,26,23,.35);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.sheet.open{display:flex}
+.panel{background:#fff;border-radius:24px;width:min(460px,100%);max-height:92dvh;overflow-y:auto;padding:24px}
+.panel h2{margin:0;font-size:24px;font-weight:600;line-height:1.1}
+.panel>p{margin:6px 0 16px;color:var(--soft);font-size:15px}
+.f{display:grid;gap:6px;margin-bottom:14px}
+.f label,.f legend{font-size:14px;font-weight:600}
+.f input[type=text],.f input[type=time],.f select{height:46px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:#fff}
+fieldset.f{border:0;padding:0;margin:0 0 14px}
+.seg{display:flex;gap:6px}
+.seg label{flex:1;min-height:44px;border:1.5px solid var(--line);border-radius:12px;display:grid;place-items:center;font-weight:500;cursor:pointer;position:relative}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--brown);border-color:var(--brown);color:#fff}
+.seg label:has(input:focus-visible){outline:2px solid var(--brown);outline-offset:2px}
+.row{display:flex;align-items:center;gap:10px}
+.row input[type=checkbox]{width:22px;height:22px;accent-color:var(--brown)}
+.pmsg{font-size:13px;color:var(--bad);min-height:1.2em;margin:4px 0 0}
+</style>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <form class="panel" id="pform">
+    <h2 id="pTitle">Tell Epigram about you</h2>
+    <p>Once only. Epigram uses this to talk about your real life.</p>
+    <div class="f"><label for="pName">Your name</label><input type="text" id="pName" maxlength="40" required></div>
+    <div class="f"><label for="pWork">Work or study</label><input type="text" id="pWork" maxlength="120" placeholder="e.g. operations staff at a property office"></div>
+    <div class="f"><label for="pHobby">Hobbies</label><input type="text" id="pHobby" maxlength="120" placeholder="e.g. football, coding, music"></div>
+    <div class="f"><label for="pGoal">Main goal</label><select id="pGoal"><option value="daily">Everyday conversation</option><option value="ielts">IELTS</option><option value="toefl">TOEFL</option><option value="both">IELTS and TOEFL</option></select></div>
+    <fieldset class="f"><legend>Daily session</legend>
+      <div class="seg"><label><input type="radio" name="len" value="5" checked>5 min</label><label><input type="radio" name="len" value="10">10 min</label><label><input type="radio" name="len" value="15">15 min</label></div>
+    </fieldset>
+    <div class="f"><div class="row"><input type="checkbox" id="pRemind"><label for="pRemind">Daily reminder on this device</label></div><input type="time" id="pTime" value="20:00" aria-label="Reminder time"></div>
+    <p class="pmsg" id="pMsg"></p>
+    <div class="actions"><button class="btn">Save</button><button type="button" class="btn ghost" id="pCancel">Cancel</button></div>
+  </form>
+</div>
 
 <script>
 {
@@ -142,39 +203,92 @@ const KEY = 'epigram.v1';
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
 const dayStr = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const todayStr = () => dayStr(new Date());
+const yStr = () => { const y = new Date(); y.setDate(y.getDate() - 1); return dayStr(y); };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const mmss = s => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${pad(s % 60)}`; };
+const POST = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
-const fresh = () => ({ mode: 'daily', streak: 0, lastDay: '', topic: 'Small talk', topics: [], words: [], mistakes: [], history: [] });
+const fresh = () => ({ mode: 'daily', profile: null, streak: 0, lastDoneDay: '', lastGreetDay: '', topic: 'Small talk', topics: [], words: [], mistakes: [], history: [], today: { date: '', used: 0, done: false }, lastSummary: null, push: { on: false, endpoint: '' } });
 let S = fresh();
-try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+try { const old = JSON.parse(localStorage.getItem(KEY) || '{}'); S = Object.assign(fresh(), old); if (old.lastDay && !old.lastGreetDay) S.lastGreetDay = old.lastDay; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
-let active = false, busy = false, demo = false, pendingSpeak = null;
-let lastUser = null, lastAI = null;
+let active = false, busy = false, demo = false, pendingSpeak = null, endPending = false, lastInteract = 0, prepTimer = 0;
+let lastUser = null, lastAI = null, summary = null, task = null;
+const goalSec = () => (S.profile?.sessionMin || 5) * 60;
+const addWord = w => { if (w && w.word && !S.words.some(x => x.word.toLowerCase() === String(w.word).toLowerCase())) S.words.push({ word: String(w.word), meaning_id: String(w.meaning_id || '') }); };
 
 /* ---------- view ---------- */
-const LABEL = { idle: 'Tap epigram to start', speaking: 'Epigram is speaking…', listening: 'Listening… speak in English or Indonesian', thinking: 'Thinking…' };
+const LABEL = { idle: 'Tap epigram to start', speaking: 'Epigram is speaking…', listening: 'Listening… English or Indonesian', thinking: 'Thinking…', prep: 'Prepare your answer…' };
 function setState(s, text) { $('box').dataset.s = s; $('statusText').textContent = text || LABEL[s]; }
+
+/* word-level diff: wrong words get a red wavy strike, added words turn gold */
+function diff(a, b) {
+  const A = a.split(/\s+/).filter(Boolean), B = b.split(/\s+/).filter(Boolean);
+  const n = w => w.toLowerCase().replace(/[^\p{L}\p{N}']/gu, '');
+  const L = Array.from({ length: A.length + 1 }, () => new Array(B.length + 1).fill(0));
+  for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--) L[i][j] = n(A[i]) === n(B[j]) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out = []; let i = 0, j = 0;
+  while (i < A.length && j < B.length) {
+    if (n(A[i]) === n(B[j])) { out.push(esc(B[j])); i++; j++; }
+    else if (L[i + 1][j] >= L[i][j + 1]) out.push(`<span class="bad">${esc(A[i++])}</span>`);
+    else out.push(`<b class="good">${esc(B[j++])}</b>`);
+  }
+  while (i < A.length) out.push(`<span class="bad">${esc(A[i++])}</span>`);
+  while (j < B.length) out.push(`<b class="good">${esc(B[j++])}</b>`);
+  return out.join(' ');
+}
 function renderTurn() {
   let h = '';
-  if (lastUser) h += `<div class="line you"><b>You</b><p>${esc(lastUser)}</p></div>`;
-  if (lastAI && lastAI.fix) h += `<div class="line fix"><b>Revision</b><p>${esc(lastAI.fix)}</p>${lastAI.mistake ? `<small>${esc(lastAI.mistake)}</small>` : ''}</div>`;
+  if (lastUser) {
+    const shown = lastAI && lastAI.fix ? diff(lastUser.text, lastAI.fix) : esc(lastUser.text);
+    h += `<div class="line you"><b>You</b><p>${shown}</p>`;
+    if (lastAI && lastAI.mistake) h += `<span class="why">${esc(lastAI.mistake)}</span>`;
+    if (lastUser.unclear && lastUser.unclear.length) h += `<span class="unclear">Not clear: “${esc(lastUser.unclear.join('”, “'))}”</span>`;
+    h += '</div>';
+  }
   if (lastAI) h += `<div class="line ep"><b>Epigram</b><p lang="${lastAI.lang}">${esc(lastAI.text)}</p></div>`;
   if (lastAI && lastAI.say) h += `<div class="line say"><b>Say it in English</b><p>${esc(lastAI.say)}</p></div>`;
+  if (lastAI && lastAI.band) {
+    const b = lastAI.band;
+    h += `<div class="card"><h3>${esc(b.scale || 'Estimate')}</h3><div class="band">${b.items.map(x => `<span>${esc(x.label)}</span><span>${esc(x.score)}</span>`).join('')}<small>${esc(b.note || 'Estimate from your words only, not an official score.')}</small></div></div>`;
+  }
+  if (task) h += `<div class="card"><h3>${task.type === 'toefl' ? 'TOEFL speaking task' : 'IELTS cue card'}</h3><p>${esc(task.prompt)}</p></div>`;
+  if (summary) {
+    h += `<div class="card sum"><h3>Today’s summary</h3><h3>Mistakes</h3><ul>${summary.mistakes.map(m => `<li>${esc(m)}</li>`).join('') || '<li>No big mistakes today.</li>'}</ul>`;
+    h += `<h3>New words</h3><ul>${summary.words.map(w => `<li>${esc(w.word)} <small>${esc(w.meaning_id)}</small></li>`).join('')}</ul>`;
+    h += `<h3>Say this tomorrow</h3><p>${esc(summary.repeat)}</p><div class="actions"><button class="btn" id="keep">Keep talking</button><button class="btn ghost" id="closeSum">Close</button></div></div>`;
+  }
   $('turn').innerHTML = h;
   $('demo').hidden = !demo;
 }
+function streakNow() { return S.lastDoneDay === todayStr() || S.lastDoneDay === yStr() ? S.streak : 0; }
+function renderMeter() {
+  const g = goalSec(), u = Math.min(S.today.used, g);
+  $('bar').style.width = (u / g * 100) + '%';
+  $('meter').classList.toggle('done', S.today.done);
+  $('left').textContent = S.today.done ? 'Today’s goal done' : `${mmss(g - u)} left today`;
+}
 function renderNotes() {
-  $('streak').textContent = `${S.streak} day${S.streak === 1 ? '' : 's'} in a row`;
+  const st = streakNow();
+  $('streak').textContent = `${st} day${st === 1 ? '' : 's'} in a row`;
   $('topic').textContent = S.topic || 'Small talk';
+  const r = S.lastSummary && S.lastSummary.repeat;
+  $('repeat').textContent = r || 'Your sentence for tomorrow appears after a session.';
+  $('repeat').className = r ? '' : 'empty';
   $('words').innerHTML = S.words.length ? S.words.slice(-10).reverse().map(w => `<li>${esc(w.word)}<small>${esc(w.meaning_id)}</small></li>`).join('') : '<li class="empty">New words will appear here.</li>';
   $('mistakes').innerHTML = S.mistakes.length ? S.mistakes.slice(-6).reverse().map(x => `<li>${esc(x)}</li>`).join('') : '<li class="empty">No mistakes noted yet.</li>';
   document.querySelectorAll('.modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === S.mode));
+  renderMeter();
 }
 
-/* ---------- speaking ---------- */
+/* ---------- speaking (prefers the most natural voice the device has) ---------- */
 const synth = window.speechSynthesis;
-function voiceFor(lang) { const vs = synth ? synth.getVoices() : []; return vs.find(v => v.lang.replace('_', '-').toLowerCase().startsWith(lang)); }
+function voiceFor(lang) {
+  const vs = (synth ? synth.getVoices() : []).filter(v => v.lang.replace('_', '-').toLowerCase().startsWith(lang));
+  return vs.find(v => /natural|online|neural|premium|enhanced/i.test(v.name)) || vs.find(v => /google/i.test(v.name)) || vs[0];
+}
 function say(text, lang) {
   return new Promise(res => {
     if (!synth || !text) return res();
@@ -186,33 +300,39 @@ function say(text, lang) {
     synth.speak(u);
   });
 }
-async function speak(m) {
-  if (!active) { pendingSpeak = m; setState('idle'); return; }
+async function speak(m, after) {
+  if (!active) { pendingSpeak = [m, after]; setState('idle', 'Tap epigram to hear Epigram'); return; }
   setState('speaking');
   await say(m.text, m.lang);
   if (active && m.say) await say(m.say, 'en');
-  if (active) listen(); else setState('idle');
+  if (!active) { setState('idle', 'Paused. Tap epigram to continue.'); return; }
+  if (after) return after();
+  if (endPending && !S.today.done) return endSession();
+  if (task) return runTask();
+  listen();
 }
 
 /* ---------- listening: record, detect silence, transcribe (language detected automatically) ---------- */
-let stream = null, ctx = null, analyser = null, rec = null, chunks = [], raf = 0;
+let stream = null, actx = null, analyser = null, rec = null, chunks = [], raf = 0;
 async function ensureMic() {
   if (stream) return true;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-    ctx = new (window.AudioContext || window.webkitAudioContext)();
-    analyser = ctx.createAnalyser(); analyser.fftSize = 1024;
-    ctx.createMediaStreamSource(stream).connect(analyser);
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    analyser = actx.createAnalyser(); analyser.fftSize = 1024;
+    actx.createMediaStreamSource(stream).connect(analyser);
     return true;
   } catch (e) {
+    active = false;
     setState('idle', 'Microphone is blocked. Allow it, or type below. (Blocked inside this preview.)');
-    active = false; return false;
+    return false;
   }
 }
-async function listen() {
+async function listen(opt = {}) {
   if (!active || busy) return;
   if (!(await ensureMic())) return;
-  setState('listening');
+  const silence = opt.silence || 1400, maxMs = opt.maxMs || 45000, waitMs = opt.waitMs || 12000;
+  setState('listening', opt.label);
   chunks = [];
   const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
   rec = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
@@ -228,9 +348,10 @@ async function listen() {
     let sum = 0; for (const v of buf) sum += v * v;
     const rms = Math.sqrt(sum / buf.length), now = performance.now();
     $('box').style.setProperty('--lvl', Math.min(rms * 6, .6).toFixed(2));
+    if (opt.maxMs) $('statusText').textContent = `${opt.label || 'Speak now'} · ${mmss((maxMs - (now - started)) / 1000)}`;
     if (rms > 0.025) { spoke = true; lastLoud = now; }
-    if ((spoke && now - lastLoud > 1400) || now - started > 45000) { rec.stop(); return; }
-    if (!spoke && now - started > 12000) { rec.discard = 'silence'; rec.stop(); return; }
+    if ((spoke && now - lastLoud > silence) || now - started > maxMs) { rec.stop(); return; }
+    if (!spoke && now - started > waitMs) { rec.discard = 'silence'; rec.stop(); return; }
     raf = requestAnimationFrame(tick);
   };
   raf = requestAnimationFrame(tick);
@@ -242,89 +363,195 @@ async function onRecorded() {
   if (r.discard === 'silence') { active = false; setState('idle', 'Paused. Tap epigram when you are ready.'); return; }
   if (r.discard || !active) return;
   const blob = new Blob(chunks, { type: r.mimeType || 'audio/webm' });
-  setState('thinking', 'Listening done, writing down what you said…');
+  setState('thinking', 'Writing down what you said…');
   try {
     const fd = new FormData();
     fd.append('audio', blob, 'speech.' + (blob.type.includes('mp4') ? 'mp4' : 'webm'));
     const res = await fetch('/api/stt', { method: 'POST', body: fd });
     if (!res.ok) throw new Error('stt ' + res.status);
     const d = await res.json();
-    if (d.text && d.text.trim()) send(d.text.trim()); else listen();
+    if (d.text && d.text.trim()) send(d.text.trim(), Array.isArray(d.unclear) ? d.unclear : []); else listen();
   } catch (e) {
     active = false;
     setState('idle', 'Voice server not connected yet. Type below for now.');
   }
 }
+function stopRec() { if (rec && rec.state === 'recording') { rec.discard = 'skip'; rec.stop(); } }
 function stopAll() {
-  active = false;
+  active = false; clearInterval(prepTimer);
   if (synth) synth.cancel();
-  if (rec && rec.state === 'recording') { rec.discard = 'skip'; rec.stop(); }
+  stopRec();
   setState('idle', 'Paused. Tap epigram to continue.');
 }
 
+/* ---------- IELTS Part 2 / TOEFL timed tasks ---------- */
+function runTask() {
+  const t = task; let left = t.prep;
+  setState('prep', `Prepare: ${mmss(left)}`);
+  clearInterval(prepTimer);
+  prepTimer = setInterval(() => {
+    if (!active) { clearInterval(prepTimer); return; }
+    left--;
+    if (left > 0) { $('statusText').textContent = `Prepare: ${mmss(left)}`; return; }
+    clearInterval(prepTimer);
+    say('Please start speaking now.', 'en').then(() => { task = null; listen({ maxMs: t.speak * 1000, silence: 4000, waitMs: 15000, label: 'Speak now' }); });
+  }, 1000);
+}
+
 /* ---------- AI ---------- */
-function memory() { return { streak: S.streak, localTime: new Date().toString().slice(0, 21), lastTopics: S.topics.slice(-5), recentMistakes: S.mistakes.slice(-5), recentWords: S.words.slice(-8).map(w => w.word) }; }
-async function ask(type) {
-  const messages = S.history.slice(-14);
+function memory() {
+  const p = S.profile || {};
+  return { name: p.name, work: p.work, hobbies: p.hobbies, goal: p.goal, streak: streakNow(), localTime: new Date().toString().slice(0, 21), lastTopics: S.topics.slice(-5), recentMistakes: S.mistakes.slice(-5), recentWords: S.words.slice(-8).map(w => w.word), lastSession: S.lastSummary };
+}
+async function ask(type, extra = {}) {
   try {
-    const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type, mode: S.mode, messages, memory: memory() }) });
+    const r = await POST('/api/chat', { type, mode: S.mode, messages: S.history.slice(-16), memory: memory(), ...extra });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const d = await r.json(); if (!d.reply) throw new Error('empty');
     demo = false; return d;
   } catch (e) { demo = true; return demoReply(type); }
 }
-function absorb(d) {
-  const m = { text: String(d.reply), lang: d.reply_lang === 'id' ? 'id' : 'en', say: d.say_it || '', fix: d.correction || '', mistake: d.mistake || '' };
+function absorb(d, after) {
+  const band = d.band && Array.isArray(d.band.items) && d.band.items.length ? d.band : null;
+  const m = { text: String(d.reply), lang: d.reply_lang === 'id' ? 'id' : 'en', say: d.say_it || '', fix: d.correction || '', mistake: d.mistake || '', band };
+  if (m.fix && lastUser && m.fix.trim().toLowerCase() === lastUser.text.trim().toLowerCase()) { m.fix = ''; m.mistake = ''; }
   lastAI = m;
-  S.history.push({ role: 'assistant', text: [m.text, m.say && `(Say it: ${m.say})`].filter(Boolean).join(' ') });
-  if (d.topic) { S.topic = d.topic; if (S.topics[S.topics.length - 1] !== d.topic) S.topics.push(d.topic); }
-  (Array.isArray(d.new_words) ? d.new_words : []).forEach(w => { if (w && w.word && !S.words.some(x => x.word.toLowerCase() === String(w.word).toLowerCase())) S.words.push({ word: String(w.word), meaning_id: String(w.meaning_id || '') }); });
-  if (d.mistake) S.mistakes.push(String(d.mistake));
+  task = d.task && d.task.prompt ? { type: d.task.type === 'toefl' ? 'toefl' : 'ielts2', prompt: String(d.task.prompt), prep: Math.min(Math.max(+d.task.prep || 60, 10), 90), speak: Math.min(Math.max(+d.task.speak || 120, 30), 150) } : null;
+  S.history.push({ role: 'assistant', text: [m.text, m.say && `(Say it: ${m.say})`, task && `(Task given: ${task.prompt})`].filter(Boolean).join(' ') });
+  if (d.topic) { S.topic = String(d.topic); if (S.topics[S.topics.length - 1] !== S.topic) S.topics.push(S.topic); }
+  (Array.isArray(d.new_words) ? d.new_words : []).forEach(addWord);
+  if (m.mistake) S.mistakes.push(m.mistake);
   S.history = S.history.slice(-40); S.topics = S.topics.slice(-20); S.words = S.words.slice(-60); S.mistakes = S.mistakes.slice(-30);
   save(); renderTurn(); renderNotes();
-  speak(m);
+  speak(m, after);
 }
-async function send(text) {
+async function send(text, unclear = []) {
   if (busy || !text) return;
-  busy = true;
+  busy = true; lastInteract = Date.now(); summary = null; task = null; clearInterval(prepTimer);
   if (synth) synth.cancel();
-  if (rec && rec.state === 'recording') { rec.discard = 'skip'; rec.stop(); }
-  lastUser = text; lastAI = null;
+  stopRec();
+  lastUser = { text, unclear }; lastAI = null;
   S.history.push({ role: 'user', text });
   renderTurn(); setState('thinking');
-  const d = await ask('chat');
+  const d = await ask('chat', { unclear });
   busy = false; absorb(d);
 }
-async function boot() {
-  renderNotes();
-  const today = dayStr(new Date());
-  if (S.lastDay !== today) {
-    const y = new Date(); y.setDate(y.getDate() - 1);
-    S.streak = S.lastDay === dayStr(y) ? S.streak + 1 : 1;
-    S.lastDay = today; save(); renderNotes();
-    busy = true; setState('thinking', 'Epigram is preparing today’s greeting…');
-    const d = await ask('greeting'); busy = false; absorb(d);
-  } else {
-    lastAI = null; renderTurn(); setState('idle', 'Welcome back. Tap epigram to continue.');
+async function endSession() {
+  endPending = false; busy = true;
+  setState('thinking', 'Wrapping up today’s session…');
+  const d = await ask('summary');
+  busy = false;
+  const s = d.summary || {};
+  summary = { mistakes: (Array.isArray(s.mistakes) ? s.mistakes : []).slice(0, 3).map(String), words: (Array.isArray(s.words) ? s.words : []).filter(w => w && w.word).slice(0, 3), repeat: String(s.repeat || '') };
+  S.today.done = true;
+  if (S.lastDoneDay !== todayStr()) { S.streak = S.lastDoneDay === yStr() ? S.streak + 1 : 1; S.lastDoneDay = todayStr(); }
+  S.lastSummary = { date: todayStr(), ...summary };
+  summary.words.forEach(addWord);
+  lastUser = null; task = null;
+  pushDone();
+  absorb({ reply: d.reply || 'Great work today. See you tomorrow!', reply_lang: 'en' }, () => { active = false; setState('idle', 'Session done. See you tomorrow.'); });
+}
+
+/* ---------- session clock: counts while you talk or type ---------- */
+setInterval(() => {
+  if (S.today.date !== todayStr()) { S.today = { date: todayStr(), used: 0, done: false }; save(); renderNotes(); }
+  const talking = active && $('box').dataset.s !== 'idle';
+  if (S.today.done || !(talking || Date.now() - lastInteract < 60000)) return;
+  S.today.used++;
+  if (S.today.used % 5 === 0) save();
+  renderMeter();
+  if (S.today.used >= goalSec() && !endPending) {
+    endPending = true;
+    if (!talking && !busy) endSession();
   }
+}, 1000);
+
+/* ---------- reminders (web push) ---------- */
+async function enablePush(time) {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) throw new Error('This browser cannot show reminders here. On iPhone, add Epigram to the Home Screen first.');
+  const reg = await navigator.serviceWorker.register('/sw.js');
+  if ((await Notification.requestPermission()) !== 'granted') throw new Error('Notifications were not allowed.');
+  const kr = await fetch('/api/push'); if (!kr.ok) throw new Error('Reminder server is not set up yet.');
+  const { key } = await kr.json();
+  const b64 = key.replace(/-/g, '+').replace(/_/g, '/');
+  const raw = atob(b64 + '='.repeat((4 - b64.length % 4) % 4));
+  const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, c => c.charCodeAt(0)) });
+  const r = await POST('/api/push', { action: 'subscribe', subscription: sub.toJSON(), time, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, name: S.profile?.name || '', lastDone: S.lastDoneDay });
+  if (!r.ok) throw new Error('Reminder server is not set up yet.');
+  S.push = { on: true, endpoint: sub.endpoint };
+}
+async function disablePush() {
+  try { if (S.push.endpoint) await POST('/api/push', { action: 'unsubscribe', endpoint: S.push.endpoint }); } catch (e) {}
+  S.push = { on: false, endpoint: '' };
+}
+function pushDone() { if (S.push.on) POST('/api/push', { action: 'done', endpoint: S.push.endpoint, date: todayStr() }).catch(() => {}); }
+
+/* ---------- profile ---------- */
+function openProfile() {
+  const p = S.profile || {};
+  $('pName').value = p.name || ''; $('pWork').value = p.work || ''; $('pHobby').value = p.hobbies || '';
+  $('pGoal').value = p.goal || 'daily';
+  document.querySelectorAll('[name=len]').forEach(r => r.checked = +r.value === (p.sessionMin || 5));
+  $('pRemind').checked = !!S.push.on; $('pTime').value = p.reminder || '20:00';
+  $('pCancel').hidden = !S.profile; $('pMsg').textContent = '';
+  $('sheet').classList.add('open'); $('pName').focus();
+}
+$('pform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const first = !S.profile;
+  S.profile = { name: $('pName').value.trim(), work: $('pWork').value.trim(), hobbies: $('pHobby').value.trim(), goal: $('pGoal').value, sessionMin: +document.querySelector('[name=len]:checked').value, reminder: $('pTime').value || '20:00' };
+  if (first && S.profile.goal !== 'daily') S.mode = S.profile.goal === 'toefl' ? 'toefl' : 'ielts';
+  save(); renderNotes();
+  let warn = '';
+  try {
+    if ($('pRemind').checked) await enablePush(S.profile.reminder);
+    else if (S.push.on) await disablePush();
+  } catch (err) { warn = err.message; S.push = { on: false, endpoint: '' }; }
+  save();
+  if (warn && !first) { $('pMsg').textContent = warn + ' Your profile is saved.'; return; }
+  $('sheet').classList.remove('open');
+  if (first) greet(warn);
+});
+$('pCancel').addEventListener('click', () => $('sheet').classList.remove('open'));
+
+/* ---------- start ---------- */
+async function greet(note) {
+  if (S.lastGreetDay === todayStr()) { setState('idle', S.today.done ? 'Today’s goal is done. Tap to keep practising.' : 'Welcome back. Tap epigram to continue.'); return; }
+  S.lastGreetDay = todayStr(); save();
+  busy = true; setState('thinking', 'Epigram is preparing today’s greeting…');
+  const d = await ask('greeting'); busy = false; absorb(d);
+  if (note) setState('idle', note);
+}
+function boot() {
+  if (S.today.date !== todayStr()) S.today = { date: todayStr(), used: 0, done: false };
+  renderNotes(); renderTurn();
+  try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {}); } catch (e) {}
+  if (!S.profile) { setState('idle', 'Tell Epigram about you to begin'); openProfile(); } else greet();
 }
 
 /* ---------- preview replies, used only while /api/chat is unreachable ---------- */
 const ID = /\b(saya|aku|apa|bagaimana|gimana|tidak|nggak|mau|yang|dan|ini|itu|bisa|kenapa|sudah|belum|kamu|tadi)\b/i;
 function demoReply(type) {
-  if (type === 'greeting') { const h = new Date().getHours(); return { reply: `${h < 11 ? 'Good morning' : h < 15 ? 'Good afternoon' : 'Good evening'}! Day ${S.streak} of your streak. Today let's talk about your daily routine. What did you do after work today?`, reply_lang: 'en', topic: 'Daily routine', new_words: [{ word: 'routine', meaning_id: 'rutinitas' }] }; }
-  if (type === 'switch') return { reply: S.mode === 'ielts' ? "Let's practise IELTS Speaking, Part 1. Do you work or are you a student?" : S.mode === 'toefl' ? "Let's practise TOEFL Speaking. Do you prefer studying alone or in a group? Give reasons." : "Back to daily conversation. How was your day?", reply_lang: 'en', topic: S.mode.toUpperCase() };
-  if (ID.test(lastUser || '')) return { reply: 'Tidak apa-apa pakai bahasa Indonesia dulu. Coba ucapkan versi Inggrisnya pelan-pelan, lalu kita lanjut.', reply_lang: 'id', say_it: 'After work, I usually take a rest and have dinner with my family.', topic: 'Daily routine', new_words: [{ word: 'take a rest', meaning_id: 'beristirahat' }] };
-  const past = /\bi (go|eat|watch)\b/i.test(lastUser || '');
-  return { reply: "That sounds nice! What do you usually do to relax on the weekend?", reply_lang: 'en', correction: past ? 'After work, I went home and watched TV.' : '', mistake: past ? 'Pakai past tense untuk kejadian yang sudah lewat: "went", bukan "go".' : '', topic: 'Daily routine', new_words: [{ word: 'relax', meaning_id: 'bersantai' }] };
+  const nm = S.profile?.name ? ', ' + S.profile.name : '';
+  if (type === 'greeting') { const h = new Date().getHours(), rp = S.lastSummary?.repeat; return { reply: `${h < 11 ? 'Good morning' : h < 15 ? 'Good afternoon' : 'Good evening'}${nm}! ${rp ? `First, say yesterday's sentence for me: "${rp}"` : "Let's warm up. What did you do last night?"}`, reply_lang: 'en', topic: 'Daily routine', new_words: [{ word: 'warm up', meaning_id: 'pemanasan' }] }; }
+  if (type === 'summary') return { reply: "Time's up for today. Great effort, see you tomorrow!", summary: { mistakes: ['Pakai past tense untuk kejadian lampau: "went", bukan "go".', 'Tambahkan "the" sebelum tempat tertentu: "the cinema".'], words: [{ word: 'relax', meaning_id: 'bersantai' }, { word: 'cinema', meaning_id: 'bioskop' }], repeat: 'Yesterday I went to the cinema with my friends.' } };
+  if (type === 'switch' && S.mode === 'ielts') return { reply: "Let's practise IELTS Speaking Part 2. Read the cue card. You have one minute to prepare, then up to two minutes to speak.", reply_lang: 'en', topic: 'IELTS Part 2', task: { type: 'ielts2', prompt: 'Describe a place you like to visit in your free time. Say where it is, how often you go there, what you do there, and explain why you like it.', prep: 60, speak: 120 } };
+  if (type === 'switch' && S.mode === 'toefl') return { reply: "Let's try a TOEFL independent task. You have 15 seconds to prepare and 45 seconds to speak.", reply_lang: 'en', topic: 'TOEFL speaking', task: { type: 'toefl', prompt: 'Some people prefer to study alone, others in a group. Which do you prefer and why?', prep: 15, speak: 45 } };
+  if (type === 'switch') return { reply: 'Back to daily conversation. How was your day?', reply_lang: 'en', topic: 'Daily routine' };
+  const u = lastUser?.text || '';
+  if (ID.test(u)) return { reply: 'Tidak apa-apa pakai bahasa Indonesia dulu. Coba ucapkan versi Inggrisnya pelan-pelan, lalu kita lanjut.', reply_lang: 'id', say_it: 'After work, I usually take a rest and have dinner with my family.', topic: 'Daily routine', new_words: [{ word: 'take a rest', meaning_id: 'beristirahat' }] };
+  if (/\bi go\b/i.test(u)) return { reply: 'Almost! So, what did you watch?', reply_lang: 'en', correction: u.replace(/\bgo\b/i, 'went').replace(/\bto cinema\b/i, 'to the cinema'), mistake: 'Pakai past tense untuk kejadian lampau: "went", bukan "go".', topic: 'Movies', new_words: [{ word: 'cinema', meaning_id: 'bioskop' }] };
+  if (S.mode !== 'daily' && u.split(/\s+/).length > 12) return { reply: 'Well done. Here is a quick estimate of that answer. Next time, add one more specific example.', reply_lang: 'en', topic: S.mode.toUpperCase(), band: S.mode === 'toefl' ? { scale: 'TOEFL estimate (0–4)', items: [{ label: 'Delivery', score: '3' }, { label: 'Language use', score: '3' }, { label: 'Topic development', score: '2.5' }] } : { scale: 'IELTS band estimate', items: [{ label: 'Fluency and coherence', score: '6.0' }, { label: 'Lexical resource', score: '6.0' }, { label: 'Grammatical range and accuracy', score: '5.5' }, { label: 'Pronunciation', score: 'Not assessed' }] } };
+  return { reply: 'That sounds nice! What do you usually do to relax on the weekend?', reply_lang: 'en', topic: 'Daily routine', new_words: [{ word: 'relax', meaning_id: 'bersantai' }] };
 }
 
 /* ---------- events ---------- */
-$('box').addEventListener('click', async () => {
+$('box').addEventListener('click', () => {
   if (active) { stopAll(); return; }
   active = true;
   if (synth) synth.cancel();
-  if (pendingSpeak) { const m = pendingSpeak; pendingSpeak = null; speak(m); }
+  if (pendingSpeak) { const [m, after] = pendingSpeak; pendingSpeak = null; speak(m, after); }
+  else if (task) runTask();
   else if (!busy) listen();
 });
 $('form').addEventListener('submit', e => { e.preventDefault(); const t = $('text').value.trim(); $('text').value = ''; send(t); });
@@ -332,13 +559,18 @@ document.querySelectorAll('.modes button').forEach(b => b.addEventListener('clic
   if (S.mode === b.dataset.mode || busy) return;
   S.mode = b.dataset.mode; save(); renderNotes();
   if (synth) synth.cancel();
-  if (rec && rec.state === 'recording') { rec.discard = 'skip'; rec.stop(); }
-  lastUser = null; busy = true; setState('thinking');
+  stopRec(); clearInterval(prepTimer);
+  lastUser = null; summary = null; task = null; busy = true; setState('thinking');
   const d = await ask('switch'); busy = false; absorb(d);
 }));
+$('turn').addEventListener('click', e => {
+  if (e.target.id === 'keep') { summary = null; renderTurn(); active = true; listen(); }
+  if (e.target.id === 'closeSum') { summary = null; renderTurn(); }
+});
 const toggleNotes = o => { $('notes').classList.toggle('open', o); $('notesBtn').setAttribute('aria-expanded', o); };
 $('notesBtn').addEventListener('click', () => toggleNotes(!$('notes').classList.contains('open')));
 $('closeNotes').addEventListener('click', () => toggleNotes(false));
+$('editProfile').addEventListener('click', () => { toggleNotes(false); openProfile(); });
 if (synth) synth.onvoiceschanged = () => {};
 boot();
 }
