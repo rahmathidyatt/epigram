@@ -1,0 +1,126 @@
+{
+  "level": "A2",
+  "title": "Handle everyday situations",
+  "units": [
+    {
+      "id": "A2-01", "title": "A trip you took",
+      "can_do": "Can describe a past trip: where, when, who with and what happened.",
+      "task": "Tell Epigram about a trip or holiday you took, from start to finish.",
+      "grammar": { "focus": "past simple of irregular verbs, time expressions (last year, ago)", "prompt_on": ["irregular past simple"] },
+      "vocab": ["trip", "ago", "stayed", "took", "bought", "beach", "crowded", "on the way"],
+      "pronunciation": "-ed endings in longer stories",
+      "id_errors": ["regular -ed on irregular verbs (goed, buyed)", "present form for past events"],
+      "listen_repeat": ["We went to Bandung two years ago.", "We stayed at a small hotel near the station.", "The road was very crowded on the way home."]
+    },
+    {
+      "id": "A2-02", "title": "What is happening now",
+      "can_do": "Can describe actions happening now and temporary situations.",
+      "task": "Describe what people around you are doing right now, or what is happening at your office this week.",
+      "grammar": { "focus": "present continuous vs present simple", "prompt_on": ["present continuous"] },
+      "vocab": ["right now", "at the moment", "this week", "busy", "waiting", "preparing", "meeting", "currently"],
+      "pronunciation": "the /ŋ/ sound in -ing",
+      "id_errors": ["missing be (I working)", "continuous for habits (I am going to work every day)"],
+      "listen_repeat": ["I'm waiting for the bus right now.", "We're preparing a big event this week.", "She's talking to a customer at the moment."]
+    },
+    {
+      "id": "A2-03", "title": "Plans and appointments",
+      "can_do": "Can talk about plans and make simple arrangements.",
+      "task": "Plan a meeting or a weekend activity with Epigram: day, time, place.",
+      "grammar": { "focus": "be going to for plans, will for quick decisions", "prompt_on": ["going to"] },
+      "vocab": ["going to", "will", "free", "available", "tomorrow", "next week", "book", "arrange"],
+      "pronunciation": "contractions (I'll, I'm going to)",
+      "id_errors": ["going to + -ing (going to visiting)", "missing be before going to"],
+      "listen_repeat": ["I'm going to visit my parents next week.", "Are you free on Saturday afternoon?", "OK, I'll call you tomorrow."]
+    },
+    {
+      "id": "A2-04", "title": "Comparing two options",
+      "can_do": "Can compare two places, products or options and say which they prefer.",
+      "task": "Compare two houses, two phones or two jobs and explain which one you would choose.",
+      "grammar": { "focus": "comparatives and superlatives", "prompt_on": ["comparatives"] },
+      "vocab": ["bigger", "cheaper", "more expensive", "the best", "location", "space", "prefer", "than"],
+      "pronunciation": "sentence stress on the compared words",
+      "id_errors": ["more + -er (more cheaper)", "missing than"],
+      "listen_repeat": ["This house is bigger than that one.", "The second option is more expensive.", "I think the first location is the best."]
+    },
+    {
+      "id": "A2-05", "title": "Health and advice",
+      "can_do": "Can describe how they feel and give or ask for simple advice.",
+      "task": "Tell Epigram about a time you felt sick or tired and ask for advice; then give advice back.",
+      "grammar": { "focus": "should / shouldn't, have got", "prompt_on": ["should + base verb"] },
+      "vocab": ["headache", "tired", "cough", "rest", "medicine", "doctor", "feel better", "should"],
+      "pronunciation": "the /ʃ/ sound (should, shop)",
+      "id_errors": ["should + to (should to rest)", "feel + adverb (I feel badly)"],
+      "listen_repeat": ["I have a terrible headache today.", "You should drink more water.", "You shouldn't work so late."]
+    },
+    {
+      "id": "A2-06", "title": "Rules at work",
+      "can_do": "Can explain rules and obligations at work or school.",
+      "task": "Explain three rules at your workplace and why they exist.",
+      "grammar": { "focus": "have to / don't have to / must / mustn't", "prompt_on": ["have to"] },
+      "vocab": ["rule", "uniform", "on time", "allowed", "report", "deadline", "sign", "permission"],
+      "pronunciation": "weak form of have to /hæftə/",
+      "id_errors": ["must + to", "don't have to vs mustn't confusion"],
+      "listen_repeat": ["We have to arrive before eight.", "You mustn't use your phone in the meeting.", "Agents don't have to wear a uniform."]
+    },
+    {
+      "id": "A2-07", "title": "Life experiences",
+      "can_do": "Can talk about experiences in their life without saying exactly when.",
+      "task": "Tell Epigram about three things you have done and one thing you have never done.",
+      "grammar": { "focus": "present perfect with ever / never", "prompt_on": ["present perfect"] },
+      "vocab": ["ever", "never", "been to", "tried", "met", "seen", "once", "twice"],
+      "pronunciation": "contraction I've / you've",
+      "id_errors": ["past simple with ever (Did you ever went)", "wrong participle (I have eat)"],
+      "listen_repeat": ["Have you ever been to Bali?", "I've never tried durian ice cream.", "I've met him twice before."]
+    },
+    {
+      "id": "A2-08", "title": "Phone calls and messages",
+      "can_do": "Can make a simple phone call, ask for someone and leave a message.",
+      "task": "Call an office to ask for someone, then leave a message with your name and number.",
+      "grammar": { "focus": "polite requests (could you, can I), spelling and numbers", "prompt_on": ["polite requests"] },
+      "vocab": ["speaking", "hold on", "leave a message", "call back", "spell", "available", "extension", "busy"],
+      "pronunciation": "letters of the alphabet and phone numbers",
+      "id_errors": ["direct commands instead of requests", "this is me instead of this is [name]"],
+      "listen_repeat": ["Could I speak to Mr. Hadi, please?", "Can I leave a message?", "Could you ask him to call me back?"]
+    },
+    {
+      "id": "A2-09", "title": "Invitations",
+      "can_do": "Can invite, accept and decline politely, giving a reason.",
+      "task": "Invite Epigram to an event, then politely decline an invitation from Epigram.",
+      "grammar": { "focus": "would you like to, I'd love to but, I'm afraid", "prompt_on": ["would you like to"] },
+      "vocab": ["invite", "join", "I'd love to", "I'm afraid", "another time", "unfortunately", "event", "maybe"],
+      "pronunciation": "polite rising and falling intonation",
+      "id_errors": ["would you like + -ing", "too direct refusals (No, I can't)"],
+      "listen_repeat": ["Would you like to join us for dinner?", "I'd love to, but I have to work late.", "Maybe another time?"]
+    },
+    {
+      "id": "A2-10", "title": "Describing places and buildings",
+      "can_do": "Can describe a place or building in some detail.",
+      "task": "Describe a building you know well, such as your office, a mall or a housing estate.",
+      "grammar": { "focus": "adjective order, too / enough", "prompt_on": ["too / enough"] },
+      "vocab": ["spacious", "modern", "floor", "parking", "facilities", "too small", "big enough", "view"],
+      "pronunciation": "initial consonant clusters (str-, spr-)",
+      "id_errors": ["adjective after noun (house big)", "too for very (it is too nice)"],
+      "listen_repeat": ["It's a modern three-storey building.", "The parking area isn't big enough.", "The rooms are too small for a family."]
+    },
+    {
+      "id": "A2-11", "title": "Problems and complaints",
+      "can_do": "Can explain a simple problem and ask for help or a solution.",
+      "task": "Complain politely about a problem (a late delivery, a broken item) and ask for a solution.",
+      "grammar": { "focus": "past simple + because / so, polite complaints", "prompt_on": ["because / so"] },
+      "vocab": ["problem", "broken", "late", "refund", "replace", "sorry to bother you", "order", "complaint"],
+      "pronunciation": "linking words together (sorry_about_it)",
+      "id_errors": ["because of + clause", "so and because in one sentence"],
+      "listen_repeat": ["Sorry to bother you, but my order is late.", "The fan is broken, so I want to return it.", "Could you replace it, please?"]
+    },
+    {
+      "id": "A2-12", "title": "A2 review",
+      "can_do": "Can handle a range of everyday situations in one conversation.",
+      "task": "Talk about a recent trip, your plans, and a problem you solved, comparing options where you can.",
+      "grammar": { "focus": "review of A2 units", "prompt_on": ["irregular past simple", "present perfect", "going to"] },
+      "vocab": [],
+      "pronunciation": "review: contractions and linking",
+      "id_errors": ["review the learner's most frequent mistakes"],
+      "listen_repeat": ["I've never been there, but I'm going to go next year.", "It was cheaper than I expected.", "We had a problem, so we called the manager."]
+    }
+  ]
+}

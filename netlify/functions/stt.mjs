@@ -1,8 +1,11 @@
+import { requireUser, denied } from '../lib/auth.mjs';
 // Epigram speech-to-text: POST /api/stt (multipart field "audio")
 // Uses Groq Whisper (free tier). Whisper detects English or Indonesian automatically.
 
 export default async (req) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
+  const who = await requireUser(req);
+  if (!who.ok) return denied(who);
   const key = process.env.GROQ_API_KEY;
   if (!key) return Response.json({ error: 'GROQ_API_KEY is not set' }, { status: 500 });
 

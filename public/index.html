@@ -10,6 +10,7 @@
 <title>Epigram</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <style>
 /* VOICE: quiet, elegant, one thing on the page — a voice partner, nothing else
    IDEA: a smooth brown stone that glows at its edge when it talks or listens
@@ -31,7 +32,7 @@ button{cursor:pointer;background:none;border:0}
 .wrap{min-height:100dvh;max-width:560px;margin:0 auto;padding:20px 20px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
 .top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .modes{display:flex;gap:4px}
-.modes button{min-height:44px;padding:0 12px;font-size:14px;color:var(--soft);border-radius:999px}
+.modes button{min-height:44px;padding:0 10px;font-size:14px;color:var(--soft);border-radius:999px}
 .modes button[aria-pressed=true]{color:var(--ink);background:var(--tint);font-weight:600}
 .link{min-height:44px;padding:0 6px;font-size:14px;color:var(--soft)}
 .link:hover,.modes button:hover{color:var(--ink)}
@@ -39,6 +40,7 @@ button{cursor:pointer;background:none;border:0}
 <div class="wrap">
 <header class="top">
   <nav class="modes" aria-label="Practice mode">
+    <button data-mode="course" aria-pressed="false">Course</button>
     <button data-mode="daily" aria-pressed="true">Daily</button>
     <button data-mode="ielts" aria-pressed="false">IELTS</button>
     <button data-mode="toefl" aria-pressed="false">TOEFL</button>
@@ -120,6 +122,13 @@ button{cursor:pointer;background:none;border:0}
 .actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 .btn{min-height:44px;padding:0 18px;border-radius:999px;background:var(--brown);color:#fff;font-weight:600;font-size:15px}
 .btn.ghost{background:transparent;color:var(--brown);border:1.5px solid var(--line)}
+.rows{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px;font-size:15px}
+.rows li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
+.rows li b{font-weight:600;color:var(--brown);white-space:nowrap}
+.rows li small{grid-column:1/-1;color:var(--soft);font-size:13px}
+.choice{display:grid;gap:8px;margin-top:10px}
+.choice .btn{text-align:left;padding:10px 18px;min-height:52px;line-height:1.3}
+.choice .btn small{display:block;font-weight:400;font-size:13px;opacity:.85}
 .preview{font-size:13px;color:var(--soft);text-align:center;margin:0}
 </style>
   <section class="turn" id="turn" aria-live="polite"></section>
@@ -150,15 +159,29 @@ button{cursor:pointer;background:none;border:0}
 .notes li small{display:block;color:var(--soft);font-size:13px}
 .notes .topic{font-size:16px;font-weight:600;margin:0}
 .empty{color:var(--soft);font-size:14px}
+.pchart{width:100%;height:96px;display:block}
+.ptab{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;table-layout:fixed}
+.ptab th:first-child{width:44%}
+.ptab th,.ptab td{padding:6px 0 6px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ptab th:first-child,.ptab td:first-child{text-align:left;white-space:normal}
+.ptab th{font-weight:600;font-size:12px;color:var(--soft);white-space:normal}
+.ptab th:first-child,.ptab td:first-child{padding-left:0}
+.errs{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:14px}
+.errs li{display:flex;justify-content:space-between;gap:8px}
 </style>
 <aside class="notes" id="notes" aria-label="Notes">
   <header><h2>Today</h2><button class="link" id="closeNotes">Close</button></header>
   <p class="streak" id="streak"></p>
+  <h3>Course</h3><p id="courseInfo" class="empty">Not started yet. Choose Course to begin.</p>
   <h3>Topic</h3><p class="topic" id="topic">Small talk</p>
   <h3>Practise this sentence</h3><p id="repeat" class="empty">Your sentence for tomorrow appears after a session.</p>
   <h3>New words</h3><ul id="words"></ul>
   <h3>Mistakes to watch</h3><ul id="mistakes"></ul>
+  <h3>Progress</h3><div id="progress"></div>
+  <h3>Review due</h3><ul id="dueList"></ul>
   <h3>Settings</h3><button class="link" id="editProfile" style="padding:0">Edit profile, session length and reminder</button>
+  <h3>Account</h3><p id="acct" class="empty">Not signed in.</p><button class="link" id="signOut" style="padding:0" hidden>Sign out</button>
+  <p style="margin:22px 0 0"><a class="link" href="credits.html" style="padding:0">Credits and sources</a></p>
 </aside>
 
 <style>
@@ -180,6 +203,15 @@ fieldset.f{border:0;padding:0;margin:0 0 14px}
 .row input[type=checkbox]{width:22px;height:22px;accent-color:var(--brown)}
 .pmsg{font-size:13px;color:var(--bad);min-height:1.2em;margin:4px 0 0}
 </style>
+<div class="sheet" id="auth" role="dialog" aria-modal="true" aria-labelledby="aTitle">
+  <form class="panel" id="aform">
+    <h2 id="aTitle">Sign in to Epigram</h2>
+    <p id="aText">Enter your email. We will send you a link to sign in, no password needed.</p>
+    <div class="f" id="aField"><label for="aEmail">Email</label><input type="text" id="aEmail" inputmode="email" autocomplete="email" maxlength="120" required></div>
+    <p class="pmsg" id="aMsg"></p>
+    <div class="actions"><button class="btn" id="aSend">Send login link</button><button type="button" class="btn ghost" id="aOut" hidden>Use another email</button></div>
+  </form>
+</div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="pTitle">
   <form class="panel" id="pform">
     <h2 id="pTitle">Tell Epigram about you</h2>
@@ -207,15 +239,69 @@ const todayStr = () => dayStr(new Date());
 const yStr = () => { const y = new Date(); y.setDate(y.getDate() - 1); return dayStr(y); };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const mmss = s => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${pad(s % 60)}`; };
-const POST = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+let sb = null, PREVIEW = false, user = null;
+async function authHeaders() { if (!sb) return {}; const { data } = await sb.auth.getSession(); const t = data.session?.access_token; return t ? { Authorization: `Bearer ${t}` } : {}; }
+const POST = async (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(await authHeaders()) }, body: JSON.stringify(body) });
 
-const fresh = () => ({ mode: 'daily', profile: null, streak: 0, lastDoneDay: '', lastGreetDay: '', topic: 'Small talk', topics: [], words: [], mistakes: [], history: [], today: { date: '', used: 0, done: false }, lastSummary: null, push: { on: false, endpoint: '' } });
+const fresh = () => ({ mode: 'daily', profile: null, streak: 0, lastDoneDay: '', lastGreetDay: '', topic: 'Small talk', topics: [], words: [], mistakes: [], history: [], today: { date: '', used: 0, done: false }, lastSummary: null, push: { on: false, endpoint: '' }, course: null, lrScores: [], review: [], stats: {}, doneDays: [] });
 let S = fresh();
 try { const old = JSON.parse(localStorage.getItem(KEY) || '{}'); S = Object.assign(fresh(), old); if (old.lastDay && !old.lastGreetDay) S.lastGreetDay = old.lastDay; } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+let syncTimer = 0;
+const save = () => { S.savedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} clearTimeout(syncTimer); syncTimer = setTimeout(pushRemote, 4000); };
+async function pushRemote() {
+  clearTimeout(syncTimer);
+  if (!sb || !user) return;
+  const { push, ...data } = S;
+  try { await sb.from('progress').upsert({ user_id: user.id, data, updated_at: new Date(S.savedAt || Date.now()).toISOString() }); } catch (e) {}
+}
+async function pullRemote() {
+  const { data: row } = await sb.from('progress').select('data, updated_at').eq('user_id', user.id).maybeSingle();
+  const otherAccount = S.uid && S.uid !== user.id;
+  if (otherAccount) S = fresh();
+  if (row && (otherAccount || !S.savedAt || Date.parse(row.updated_at) > S.savedAt)) S = Object.assign(fresh(), row.data, { push: otherAccount ? fresh().push : S.push });
+  S.uid = user.id;
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  if (!row || Date.parse(row.updated_at) < (S.savedAt || 0)) await pushRemote();
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') pushRemote(); });
 
 let active = false, busy = false, demo = false, pendingSpeak = null, endPending = false, lastInteract = 0, prepTimer = 0;
 let lastUser = null, lastAI = null, summary = null, task = null;
+let pl = null, offer = false, lr = null, iv = null, capture = null, uc = null, recStart = 0, recSilence = 0;
+const ERR_TYPES = ['past tense', 'articles', 'plural', 'subject-verb agreement', 'verb be', 'prepositions', 'word order', 'vocabulary', 'other'];
+const GAPS = [1, 3, 7, 14, 30];
+const addDays = (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return dayStr(x); };
+const statOf = d => (S.stats[d] = S.stats[d] || { words: 0, secs: 0, tOk: 0, tTot: 0, err: {} });
+function addReview(kind, text, meaning = '') {
+  text = String(text || '').trim(); if (!text) return;
+  if (S.review.some(r => r.text.toLowerCase() === text.toLowerCase())) return;
+  S.review.push({ id: 'r' + Date.now().toString(36) + S.review.length, kind, text, meaning: String(meaning || ''), box: 0, due: addDays(todayStr(), 1), done: false });
+}
+const dueReview = () => S.review.filter(r => !r.done && r.due <= todayStr()).slice(0, 4).map(r => ({ id: r.id, kind: r.kind, text: r.text, meaning: r.meaning }));
+function gradeReview(list) {
+  (Array.isArray(list) ? list : []).forEach(g => {
+    const r = S.review.find(x => x.id === g.id); if (!r || r.due > todayStr()) return;
+    if (g.ok === true) { r.box++; if (r.box >= GAPS.length) r.done = true; else r.due = addDays(todayStr(), GAPS.at(r.box)); }
+    else if (g.ok === false) { r.box = 0; r.due = addDays(todayStr(), 1); }
+  });
+}
+const canCheck = () => S.mode === 'course' && S.course && !S.course.complete && (LU[lvl()] || []).length && (S.course.session >= 6 || (S.course.session >= 5 && new Date().getDay() === 0));
+const LEVELS = ['A1', 'A2', 'B1', 'B2'];
+const LU = { A1: [], A2: [], B1: [], B2: [] };
+let BANK = { ielts: null, toefl: null };
+const lvl = () => S.course?.level || 'A1';
+const unitId = () => `${lvl()}-${pad((S.course?.unit || 0) + 1)}`;
+const curUnit = () => (LU[lvl()] || []).at(S.course?.unit || 0) || { id: unitId(), title: '', can_do: '' };
+function pickUnused(list, used) { const free = list.filter(x => !used.includes(x.id)); const pool = free.length ? free : list; return pool.at(Math.floor(Math.random() * pool.length)); }
+function ieltsSel() {
+  if (!BANK.ielts) return undefined;
+  if (!S.ieltsSet) {
+    const u = S.ieltsUsed || [], p1 = pickUnused(BANK.ielts.part1, u), c = pickUnused(BANK.ielts.part2, u);
+    S.ieltsSet = { p1: p1.id, card: c.id }; S.ieltsUsed = [...u, p1.id, c.id].slice(-40); save();
+  }
+  return S.ieltsSet;
+}
+function stageNow() { const f = S.today.used / goalSec(); return S.today.done ? 'task' : f < .2 ? 'warmup' : f < .3 ? 'model' : f < .6 ? 'guided' : 'task'; }
 const goalSec = () => (S.profile?.sessionMin || 5) * 60;
 const addWord = w => { if (w && w.word && !S.words.some(x => x.word.toLowerCase() === String(w.word).toLowerCase())) S.words.push({ word: String(w.word), meaning_id: String(w.meaning_id || '') }); };
 
@@ -254,11 +340,25 @@ function renderTurn() {
     const b = lastAI.band;
     h += `<div class="card"><h3>${esc(b.scale || 'Estimate')}</h3><div class="band">${b.items.map(x => `<span>${esc(x.label)}</span><span>${esc(x.score)}</span>`).join('')}<small>${esc(b.note || 'Estimate from your words only, not an official score.')}</small></div></div>`;
   }
-  if (task) h += `<div class="card"><h3>${task.type === 'toefl' ? 'TOEFL speaking task' : 'IELTS cue card'}</h3><p>${esc(task.prompt)}</p></div>`;
+  if (task) h += `<div class="card"><h3>IELTS cue card</h3><p>${esc(task.prompt)}</p></div>`;
+  if (offer) h += `<div class="card"><h3>Start the course</h3><p>Take a short speaking placement test (about 10 minutes), or start from A1, Unit 1.</p><div class="choice"><button class="btn" id="plStart">Placement test<small>Epigram asks a few questions and finds your level</small></button><button class="btn ghost" id="startA1">Start from A1, Unit 1<small>Skip the test</small></button></div></div>`;
+  if (pl) h += `<div class="card"><h3>Placement test · question ${pl.n + 1}</h3><p>Answer in English as fully as you can. There is no correction during the test.</p></div>`;
+  if (S.mode === 'toefl' && !lr && !iv && !summary && !pl) h += `<div class="card"><h3>TOEFL iBT Speaking, 2026 format</h3><div class="choice"><button class="btn" id="lrBtn">Listen and Repeat<small>7 sentences · repeat each one exactly</small></button><button class="btn" id="ivBtn">Take an Interview<small>4 questions · about 45 seconds each · no preparation</small></button></div></div>`;
+  if (lr) {
+    const avg = lr.res.length ? Math.round(lr.res.reduce((a, r) => a + r.score, 0) / lr.res.length * 100) : 0;
+    h += `<div class="card"><h3>Listen and Repeat · ${lr.done ? `average ${avg}%` : `sentence ${Math.min(lr.res.length + 1, lr.s.length)} of ${lr.s.length}`}</h3>`;
+    if (lr.res.length) h += `<ul class="rows">${lr.res.map(r => `<li><span>${r.said ? diff(r.said, r.target) : `<b class="good">${esc(r.target)}</b>`}</span><b>${Math.round(r.score * 100)}%</b></li>`).join('')}</ul><p class="why" style="margin-top:8px">Gold words are the ones you missed or changed.</p>`;
+    if (lr.done) h += `<div class="actions"><button class="btn" id="lrAgain">New set</button><button class="btn ghost" id="lrClose">Close</button></div>`;
+    h += '</div>';
+  }
+  if (canCheck() && !uc && !pl && !offer && !summary) h += `<div class="card"><h3>${S.course.unit >= 11 ? 'Level check ready' : 'Unit check ready'}</h3><p>${lvl()} · Unit ${S.course.unit + 1}${curUnit().title ? ': ' + esc(curUnit().title) : ''}. Do the unit task without help: 3 questions, about 45 seconds each.</p><div class="choice"><button class="btn" id="ucBtn">Start the unit check<small>Pass: task done and the target pattern right at least 80% of the time</small></button></div></div>`;
+  if (uc && !uc.result) h += `<div class="card"><h3>Unit check · question ${Math.min(uc.qa.length + 1, uc.q.length)} of ${uc.q.length}</h3><p>${esc(uc.q.at(Math.min(uc.qa.length, uc.q.length - 1)) || '')}</p></div>`;
+  if (uc && uc.result) h += `<div class="card"><h3>${uc.result.aspects ? 'Level check result' : 'Unit check result'}</h3><div class="band"><span>Task completed</span><span>${uc.result.done ? 'Yes' : 'Not yet'}</span><span>Target pattern</span><span>${uc.result.tot ? Math.round(uc.result.acc * 100) + '%' : 'Not used'}</span>${uc.result.aspects ? uc.result.aspects.map(([k, v]) => `<span>${esc(k[0].toUpperCase() + k.slice(1))}</span><span>${esc(v)}</span>`).join('') : ''}<small>${esc(uc.result.note)}</small></div><div class="actions"><button class="btn ghost" id="ucClose">Close</button></div></div>`;
+  if (iv) h += `<div class="card"><h3>Take an Interview · question ${Math.min(iv.qa.length + 1, iv.q.length)} of ${iv.q.length}</h3><p>${esc(iv.q.at(Math.min(iv.qa.length, iv.q.length - 1)) || '')}</p></div>`;
   if (summary) {
     h += `<div class="card sum"><h3>Today’s summary</h3><h3>Mistakes</h3><ul>${summary.mistakes.map(m => `<li>${esc(m)}</li>`).join('') || '<li>No big mistakes today.</li>'}</ul>`;
     h += `<h3>New words</h3><ul>${summary.words.map(w => `<li>${esc(w.word)} <small>${esc(w.meaning_id)}</small></li>`).join('')}</ul>`;
-    h += `<h3>Say this tomorrow</h3><p>${esc(summary.repeat)}</p><div class="actions"><button class="btn" id="keep">Keep talking</button><button class="btn ghost" id="closeSum">Close</button></div></div>`;
+    h += `<h3>Say this tomorrow</h3><p>${esc(summary.repeat)}</p>${summary.course ? `<h3>Course</h3><p>${esc(summary.course)}</p>` : ''}<div class="actions"><button class="btn" id="keep">Keep talking</button><button class="btn ghost" id="closeSum">Close</button></div></div>`;
   }
   $('turn').innerHTML = h;
   $('demo').hidden = !demo;
@@ -279,8 +379,43 @@ function renderNotes() {
   $('repeat').className = r ? '' : 'empty';
   $('words').innerHTML = S.words.length ? S.words.slice(-10).reverse().map(w => `<li>${esc(w.word)}<small>${esc(w.meaning_id)}</small></li>`).join('') : '<li class="empty">New words will appear here.</li>';
   $('mistakes').innerHTML = S.mistakes.length ? S.mistakes.slice(-6).reverse().map(x => `<li>${esc(x)}</li>`).join('') : '<li class="empty">No mistakes noted yet.</li>';
+  if (S.course) {
+    const u = curUnit();
+    $('courseInfo').textContent = S.course.complete ? 'All levels complete, from A1 to B2. Keep practising with Daily, IELTS and TOEFL.' : `${lvl()} · Unit ${S.course.unit + 1} of 12${u.title ? ': ' + u.title : ''} · ${S.course.session >= 6 ? 'ready for the unit check' : `session ${S.course.session + 1} of 6`}${S.course.placed && S.course.placed !== 'A1' ? ` · placement result ${S.course.placed}` : ''}`;
+    $('courseInfo').className = '';
+  }
+  renderProgress();
   document.querySelectorAll('.modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === S.mode));
   renderMeter();
+}
+
+/* ---------- progress in Notes: pace chart + this week vs last week ---------- */
+function weekAgg(from, to) {
+  const a = { words: 0, secs: 0, tOk: 0, tTot: 0, err: {}, done: 0, lr: [] };
+  Object.entries(S.stats).forEach(([d, s]) => { if (d < from || d > to) return; a.words += s.words; a.secs += s.secs; a.tOk += s.tOk; a.tTot += s.tTot; Object.entries(s.err || {}).forEach(([k, v]) => a.err[k] = (a.err[k] || 0) + v); });
+  a.done = (S.doneDays || []).filter(d => d >= from && d <= to).length;
+  a.lr = (S.lrScores || []).filter(x => x.date >= from && x.date <= to).map(x => x.avg);
+  return a;
+}
+function renderProgress() {
+  const t = todayStr(), days = Array.from({ length: 14 }, (_, i) => addDays(t, i - 13));
+  const pace = days.map(d => { const s = S.stats[d]; return s && s.secs >= 10 ? Math.round(s.words / s.secs * 60) : 0; });
+  const max = Math.max(60, ...pace), W = 296, H = 96, bw = W / 14;
+  const bars = pace.map((v, i) => v ? `<rect x="${(i * bw + 2).toFixed(1)}" y="${(H - 18 - v / max * (H - 30)).toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${(v / max * (H - 30)).toFixed(1)}" rx="3" fill="${i === 13 ? '#e2a94b' : '#5a3e2b'}"><title>${days.at(i)}: ${v} words per minute</title></rect>` : '').join('');
+  const labels = [0, 7, 13].map(i => `<text x="${(i * bw + bw / 2).toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="11" fill="#8a837c">${Number(days.at(i).slice(8))}/${Number(days.at(i).slice(5, 7))}</text>`).join('');
+  const any = pace.some(Boolean);
+  const cur = weekAgg(addDays(t, -6), t), prev = weekAgg(addDays(t, -13), addDays(t, -7));
+  const f = { pace: a => a.secs >= 10 ? Math.round(a.words / a.secs * 60) + ' wpm' : '–', acc: a => a.tTot ? Math.round(a.tOk / a.tTot * 100) + '%' : '–', lr: a => a.lr.length ? Math.round(a.lr.reduce((x, y) => x + y, 0) / a.lr.length) + '%' : '–' };
+  const errs = Object.entries(cur.err).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  $('progress').innerHTML = `<p class="empty" style="margin:0 0 6px">Speaking pace, last 14 days (words per minute)</p>${any ? `<svg class="pchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Speaking pace for the last 14 days">${bars}<line x1="0" x2="${W}" y1="${H - 18}" y2="${H - 18}" stroke="#ece8e3"/>${labels}</svg>` : '<p class="empty">Talk with the microphone to see your pace here.</p>'}
+  <table class="ptab"><thead><tr><th></th><th>This week</th><th>Last week</th></tr></thead><tbody>
+  <tr><td>Speaking pace</td><td>${f.pace(cur)}</td><td>${f.pace(prev)}</td></tr>
+  <tr><td>Target pattern right</td><td>${f.acc(cur)}</td><td>${f.acc(prev)}</td></tr>
+  <tr><td>Listen and Repeat</td><td>${f.lr(cur)}</td><td>${f.lr(prev)}</td></tr>
+  <tr><td>Sessions done</td><td>${cur.done}</td><td>${prev.done}</td></tr></tbody></table>
+  ${errs.length ? `<p class="empty" style="margin:12px 0 0">Most frequent mistakes this week</p><ul class="errs">${errs.map(([k, v]) => `<li><span>${esc(k)}</span><span>${v}×</span></li>`).join('')}</ul>` : ''}`;
+  const due = S.review.filter(r => !r.done).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 6);
+  $('dueList').innerHTML = due.length ? due.map(r => `<li>${esc(r.text)}<small>${r.due <= t ? 'due today' : 'next: ' + r.due.slice(8) + '/' + r.due.slice(5, 7)} · ${r.kind}</small></li>`).join('') : '<li class="empty">Items from your session summaries appear here.</li>';
 }
 
 /* ---------- speaking (prefers the most natural voice the device has) ---------- */
@@ -307,6 +442,7 @@ async function speak(m, after) {
   if (active && m.say) await say(m.say, 'en');
   if (!active) { setState('idle', 'Paused. Tap epigram to continue.'); return; }
   if (after) return after();
+  if (lr || iv || (uc && !uc.result)) return;
   if (endPending && !S.today.done) return endSession();
   if (task) return runTask();
   listen();
@@ -330,7 +466,7 @@ async function ensureMic() {
 }
 async function listen(opt = {}) {
   if (!active || busy) return;
-  if (!(await ensureMic())) return;
+  if (!(await ensureMic())) { if (capture) { active = true; setState('idle', 'Microphone is blocked here. Type your answer below and press send.'); } return; }
   const silence = opt.silence || 1400, maxMs = opt.maxMs || 45000, waitMs = opt.waitMs || 12000;
   setState('listening', opt.label);
   chunks = [];
@@ -338,7 +474,7 @@ async function listen(opt = {}) {
   rec = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
   rec.ondataavailable = e => e.data.size && chunks.push(e.data);
   rec.onstop = onRecorded;
-  rec.start();
+  rec.start(); recStart = performance.now(); recSilence = silence;
   const buf = new Float32Array(analyser.fftSize);
   let spoke = false, lastLoud = performance.now();
   const started = performance.now();
@@ -360,18 +496,22 @@ async function onRecorded() {
   cancelAnimationFrame(raf);
   $('box').style.setProperty('--lvl', 0);
   const r = rec; rec = null;
-  if (r.discard === 'silence') { active = false; setState('idle', 'Paused. Tap epigram when you are ready.'); return; }
+  if (r.discard === 'silence') { if (capture) return resolveCapture(null); active = false; setState('idle', 'Paused. Tap epigram when you are ready.'); return; }
   if (r.discard || !active) return;
   const blob = new Blob(chunks, { type: r.mimeType || 'audio/webm' });
   setState('thinking', 'Writing down what you said…');
   try {
     const fd = new FormData();
     fd.append('audio', blob, 'speech.' + (blob.type.includes('mp4') ? 'mp4' : 'webm'));
-    const res = await fetch('/api/stt', { method: 'POST', body: fd });
+    const res = await fetch('/api/stt', { method: 'POST', body: fd, headers: await authHeaders() });
+    if (res.status === 401 || res.status === 403) { if (capture) resolveCapture(null); active = false; showAuth(res.status === 403 ? 'blocked' : 'login'); return; }
     if (!res.ok) throw new Error('stt ' + res.status);
     const d = await res.json();
-    if (d.text && d.text.trim()) send(d.text.trim(), Array.isArray(d.unclear) ? d.unclear : []); else listen();
+    if (capture) return resolveCapture((d.text || '').trim(), true);
+    const secs = Math.max(0, (performance.now() - recStart) / 1000 - recSilence / 1000 - 1.5);
+    if (d.text && d.text.trim()) send(d.text.trim(), Array.isArray(d.unclear) ? d.unclear : [], secs); else listen();
   } catch (e) {
+    if (capture) return resolveCapture(null);
     active = false;
     setState('idle', 'Voice server not connected yet. Type below for now.');
   }
@@ -379,6 +519,7 @@ async function onRecorded() {
 function stopRec() { if (rec && rec.state === 'recording') { rec.discard = 'skip'; rec.stop(); } }
 function stopAll() {
   active = false; clearInterval(prepTimer);
+  if (capture) resolveCapture(null);
   if (synth) synth.cancel();
   stopRec();
   setState('idle', 'Paused. Tap epigram to continue.');
@@ -401,37 +542,52 @@ function runTask() {
 /* ---------- AI ---------- */
 function memory() {
   const p = S.profile || {};
-  return { name: p.name, work: p.work, hobbies: p.hobbies, goal: p.goal, streak: streakNow(), localTime: new Date().toString().slice(0, 21), lastTopics: S.topics.slice(-5), recentMistakes: S.mistakes.slice(-5), recentWords: S.words.slice(-8).map(w => w.word), lastSession: S.lastSummary };
+  return { name: p.name, work: p.work, hobbies: p.hobbies, goal: p.goal, streak: streakNow(), localTime: new Date().toString().slice(0, 21), lastTopics: S.topics.slice(-5), recentMistakes: S.mistakes.slice(-5), recentWords: S.words.slice(-8).map(w => w.word), lastSession: S.lastSummary, dueReview: dueReview() };
 }
 async function ask(type, extra = {}) {
   try {
-    const r = await POST('/api/chat', { type, mode: S.mode, messages: S.history.slice(-16), memory: memory(), ...extra });
+    const course = S.mode === 'course' && S.course ? { unitId: unitId(), stage: stageNow(), session: S.course.session } : undefined;
+    const ielts = S.mode === 'ielts' ? ieltsSel() : undefined;
+    const r = await POST('/api/chat', { type, mode: S.mode, messages: S.history.slice(-16), memory: memory(), course, ielts, ...extra });
+    if (r.status === 401 || r.status === 403) { showAuth(r.status === 403 ? 'blocked' : 'login'); return { reply: 'Please sign in again to continue.', reply_lang: 'en' }; }
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const d = await r.json(); if (!d.reply) throw new Error('empty');
     demo = false; return d;
-  } catch (e) { demo = true; return demoReply(type); }
+  } catch (e) {
+    if (PREVIEW) { demo = true; return demoReply(type); }
+    return { reply: 'Sorry, I could not reach the AI server just now. Please try again in a minute.', reply_lang: 'en' };
+  }
 }
 function absorb(d, after) {
   const band = d.band && Array.isArray(d.band.items) && d.band.items.length ? d.band : null;
   const m = { text: String(d.reply), lang: d.reply_lang === 'id' ? 'id' : 'en', say: d.say_it || '', fix: d.correction || '', mistake: d.mistake || '', band };
   if (m.fix && lastUser && m.fix.trim().toLowerCase() === lastUser.text.trim().toLowerCase()) { m.fix = ''; m.mistake = ''; }
   lastAI = m;
-  task = d.task && d.task.prompt ? { type: d.task.type === 'toefl' ? 'toefl' : 'ielts2', prompt: String(d.task.prompt), prep: Math.min(Math.max(+d.task.prep || 60, 10), 90), speak: Math.min(Math.max(+d.task.speak || 120, 30), 150) } : null;
+  task = d.task && d.task.prompt && d.task.type === 'ielts2' ? { type: 'ielts2', prompt: String(d.task.prompt), prep: Math.min(Math.max(+d.task.prep || 60, 10), 90), speak: Math.min(Math.max(+d.task.speak || 120, 30), 150) } : null;
   S.history.push({ role: 'assistant', text: [m.text, m.say && `(Say it: ${m.say})`, task && `(Task given: ${task.prompt})`].filter(Boolean).join(' ') });
   if (d.topic) { S.topic = String(d.topic); if (S.topics[S.topics.length - 1] !== S.topic) S.topics.push(S.topic); }
   (Array.isArray(d.new_words) ? d.new_words : []).forEach(addWord);
   if (m.mistake) S.mistakes.push(m.mistake);
+  gradeReview(d.review);
+  if (S.mode === 'ielts' && band) S.ieltsSet = null;
+  const st = statOf(todayStr());
+  if (S.mode === 'course' && lastUser && (d.target === 'ok' || d.target === 'wrong')) { st.tTot++; if (d.target === 'ok') st.tOk++; }
+  if (m.mistake && lastUser) { const k = ERR_TYPES.includes(d.error_type) ? d.error_type : 'other'; st.err[k] = (st.err[k] || 0) + 1; }
+  Object.keys(S.stats).forEach(k => { if (k < addDays(todayStr(), -60)) delete S.stats[k]; });
   S.history = S.history.slice(-40); S.topics = S.topics.slice(-20); S.words = S.words.slice(-60); S.mistakes = S.mistakes.slice(-30);
   save(); renderTurn(); renderNotes();
   speak(m, after);
 }
-async function send(text, unclear = []) {
+async function send(text, unclear = [], secs = 0) {
+  if (capture) return resolveCapture(text);
   if (busy || !text) return;
+  if (pl) return placementAnswer(text);
   busy = true; lastInteract = Date.now(); summary = null; task = null; clearInterval(prepTimer);
   if (synth) synth.cancel();
   stopRec();
   lastUser = { text, unclear }; lastAI = null;
   S.history.push({ role: 'user', text });
+  if (secs >= 1.5) { const st = statOf(todayStr()); st.words += text.split(/\s+/).filter(Boolean).length; st.secs += secs; }
   renderTurn(); setState('thinking');
   const d = await ask('chat', { unclear });
   busy = false; absorb(d);
@@ -446,6 +602,14 @@ async function endSession() {
   S.today.done = true;
   if (S.lastDoneDay !== todayStr()) { S.streak = S.lastDoneDay === yStr() ? S.streak + 1 : 1; S.lastDoneDay = todayStr(); }
   S.lastSummary = { date: todayStr(), ...summary };
+  S.doneDays = [...new Set([...(S.doneDays || []), todayStr()])].slice(-120);
+  summary.mistakes.forEach(x => addReview('pattern', x));
+  summary.words.forEach(w => addReview('word', w.word, w.meaning_id));
+  addReview('sentence', summary.repeat);
+  if (S.mode === 'course' && S.course && !S.course.complete) {
+    if (S.course.session < 6) S.course.session++;
+    summary.course = S.course.session >= 6 ? `Unit ${S.course.unit + 1}: all 6 sessions done. The unit check is ready.` : `Unit ${S.course.unit + 1}, session ${S.course.session} of 6 done.${canCheck() ? ' The unit check is open today.' : ''}`;
+  }
   summary.words.forEach(addWord);
   lastUser = null; task = null;
   pushDone();
@@ -471,7 +635,7 @@ async function enablePush(time) {
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) throw new Error('This browser cannot show reminders here. On iPhone, add Epigram to the Home Screen first.');
   const reg = await navigator.serviceWorker.register('/sw.js');
   if ((await Notification.requestPermission()) !== 'granted') throw new Error('Notifications were not allowed.');
-  const kr = await fetch('/api/push'); if (!kr.ok) throw new Error('Reminder server is not set up yet.');
+  const kr = await fetch('/api/push', { headers: await authHeaders() }); if (!kr.ok) throw new Error('Reminder server is not set up yet.');
   const { key } = await kr.json();
   const b64 = key.replace(/-/g, '+').replace(/_/g, '/');
   const raw = atob(b64 + '='.repeat((4 - b64.length % 4) % 4));
@@ -514,14 +678,234 @@ $('pform').addEventListener('submit', async e => {
 });
 $('pCancel').addEventListener('click', () => $('sheet').classList.remove('open'));
 
+/* ---------- capture one spoken (or typed) answer for timed tasks ---------- */
+function captureAnswer(opt) {
+  return new Promise(resolve => { capture = { resolve, t0: performance.now() }; listen(opt); });
+}
+function resolveCapture(text, voice = false) {
+  const c = capture; capture = null;
+  if (!c) return;
+  if (rec && rec.state === 'recording') { rec.discard = 'skip'; rec.stop(); }
+  c.resolve(text == null ? null : { text, voice, secs: (performance.now() - c.t0) / 1000 });
+}
+function wordAcc(target, said) {
+  const n = s => String(s).toLowerCase().replace(/[^\p{L}\p{N}' ]/gu, ' ').split(/\s+/).filter(Boolean);
+  const A = n(target), B = n(said); if (!A.length) return 0;
+  const L = Array.from({ length: A.length + 1 }, () => new Array(B.length + 1).fill(0));
+  for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  return L[0][0] / Math.max(A.length, B.length);
+}
+
+/* ---------- placement test ---------- */
+const up = l => LEVELS.at(Math.min(LEVELS.indexOf(l) + 1, 3)), down = l => LEVELS.at(Math.max(LEVELS.indexOf(l) - 1, 0));
+function showPl(d) {
+  lastAI = { text: String(d.reply), lang: 'en' };
+  pl.msgs.push({ role: 'assistant', text: lastAI.text });
+  renderTurn(); speak(lastAI);
+}
+async function startPlacement() {
+  offer = false; pl = { cur: 'A2', passed: [], failed: [], fails: 0, n: 0, msgs: [] };
+  lastUser = null; busy = true; setState('thinking', 'Preparing the placement test…');
+  const d = await ask('placement', { messages: [], placement: { judge: null, start: 'A2', up: 'A2', down: 'A2' } });
+  busy = false; showPl(d);
+}
+async function placementAnswer(text) {
+  busy = true; lastInteract = Date.now();
+  lastUser = { text }; lastAI = null; pl.msgs.push({ role: 'user', text }); pl.n++;
+  renderTurn(); setState('thinking');
+  const cur = pl.cur;
+  const d = await ask('placement', { messages: pl.msgs, placement: { judge: cur, up: up(cur), down: down(cur) } });
+  busy = false;
+  const meets = d.placement && d.placement.meets === true;
+  if (meets) { pl.passed.push(cur); pl.fails = 0; } else { pl.failed.push(cur); pl.fails++; }
+  const next = meets ? up(cur) : down(cur);
+  const done = pl.fails >= 2 || pl.n >= 6 || next === cur || pl.passed.includes(next) || pl.failed.includes(next);
+  if (done) return finishPlacement();
+  const asked = d.placement && LEVELS.includes(d.placement.asked_level) ? d.placement.asked_level : next;
+  pl.cur = asked; showPl(d);
+}
+function finishPlacement() {
+  const best = LEVELS.filter(l => pl.passed.includes(l)).at(-1) || 'A1';
+  pl = null;
+  S.course = { level: best, unit: 0, session: 0, placed: best, complete: false }; save(); renderNotes();
+  const text = `Thank you! Your level is about ${best}, so we will start with level ${best}, Unit 1. Let us begin.`;
+  lastUser = null; lastAI = { text, lang: 'en' }; renderTurn();
+  speak(lastAI, startCourse);
+}
+async function startCourse() {
+  offer = false; lastUser = null; busy = true; setState('thinking');
+  const d = await ask('switch'); busy = false; absorb(d);
+}
+
+/* ---------- TOEFL 2026: Listen and Repeat ---------- */
+async function runLR() {
+  active = true; busy = true; setState('thinking', 'Preparing 7 sentences…');
+  let d;
+  if (BANK.toefl) { const set = pickUnused(BANK.toefl.listen_repeat, S.toeflUsed || []); S.toeflUsed = [...(S.toeflUsed || []), set.id].slice(-20); save(); d = { reply: `${set.context}. You will hear 7 sentences. Repeat each one exactly.`, task: { sentences: set.sentences } }; }
+  else d = await ask('toefl_lr');
+  busy = false;
+  const s = (d.task && Array.isArray(d.task.sentences) ? d.task.sentences : []).map(String).filter(x => x.trim()).slice(0, 7);
+  if (!s.length) { setState('idle', 'Could not prepare the sentences. Please try again.'); return; }
+  lr = { s, res: [], done: false }; lastUser = null; lastAI = { text: String(d.reply), lang: 'en' }; renderTurn();
+  setState('speaking'); await say(lastAI.text, 'en');
+  for (const target of s) {
+    if (!active || !lr) break;
+    setState('speaking', `Sentence ${lr.res.length + 1} of ${s.length}`);
+    await say(target, 'en');
+    if (!active || !lr) break;
+    const r = await captureAnswer({ maxMs: 15000, silence: 1200, waitMs: 8000, label: 'Repeat the sentence' });
+    if (!lr || (!r && !active)) break;
+    lr.res.push({ target, said: r ? r.text : '', score: r ? wordAcc(target, r.text) : 0 });
+    renderTurn();
+  }
+  if (!lr) return;
+  if (lr.res.length === s.length) {
+    lr.done = true;
+    const avg = lr.res.reduce((a, r) => a + r.score, 0) / lr.res.length;
+    S.lrScores = [...(S.lrScores || []), { date: todayStr(), avg: Math.round(avg * 100) }].slice(-60); save();
+    setState('idle', `Listen and Repeat done · average ${Math.round(avg * 100)}%`);
+  } else setState('idle', 'Paused. Choose a task to start again.');
+  renderTurn();
+}
+
+/* ---------- TOEFL 2026: Take an Interview ---------- */
+async function runIV() {
+  active = true; busy = true; setState('thinking', 'Preparing the interview…');
+  let d;
+  if (BANK.toefl) { const set = pickUnused(BANK.toefl.interview, S.toeflUsed || []); S.toeflUsed = [...(S.toeflUsed || []), set.id].slice(-20); save(); d = { reply: `Interview topic: ${set.theme}. There are 4 questions, about 45 seconds each, and no preparation time.`, task: { questions: set.questions } }; }
+  else d = await ask('toefl_int');
+  busy = false;
+  const q = (d.task && Array.isArray(d.task.questions) ? d.task.questions : []).map(String).filter(x => x.trim()).slice(0, 4);
+  if (!q.length) { setState('idle', 'Could not prepare the questions. Please try again.'); return; }
+  iv = { q, qa: [] }; lastUser = null; lastAI = { text: String(d.reply), lang: 'en' }; renderTurn();
+  setState('speaking'); await say(lastAI.text, 'en');
+  let voiceWords = 0, voiceSecs = 0;
+  for (const question of q) {
+    if (!active || !iv) break;
+    renderTurn(); setState('speaking', `Question ${iv.qa.length + 1} of ${q.length}`);
+    await say(question, 'en');
+    if (!active || !iv) break;
+    const r = await captureAnswer({ maxMs: 45000, silence: 4000, waitMs: 10000, label: 'Answer' });
+    if (!iv || (!r && !active)) break;
+    iv.qa.push({ q: question, a: r ? r.text : '', seconds: r ? Math.round(r.secs) : 0 });
+    if (r && r.voice && r.text) { voiceWords += r.text.split(/\s+/).filter(Boolean).length; voiceSecs += r.secs; }
+  }
+  if (!iv) return;
+  if (iv.qa.length < q.length) { iv = null; renderTurn(); setState('idle', 'Paused. Choose a task to start again.'); return; }
+  const qa = iv.qa; iv = null;
+  busy = true; setState('thinking', 'Checking your answers…');
+  const e = await ask('toefl_eval', { qa });
+  busy = false;
+  if (e.band && Array.isArray(e.band.items) && voiceSecs > 5) e.band.items.push({ label: 'Speaking pace', score: `${Math.round(voiceWords / voiceSecs * 60)} words/min` });
+  lastUser = null; absorb(e);
+}
+
+/* ---------- weekly unit check ---------- */
+async function runUC() {
+  active = true; busy = true; summary = null; setState('thinking', 'Preparing the unit check…');
+  const d = await ask('unit_check');
+  busy = false;
+  const q = (d.task && Array.isArray(d.task.questions) ? d.task.questions : []).map(String).filter(x => x.trim()).slice(0, 3);
+  if (!q.length) { setState('idle', 'Could not prepare the unit check. Please try again.'); return; }
+  uc = { q, qa: [], result: null }; lastUser = null; lastAI = { text: String(d.reply), lang: 'en' }; renderTurn();
+  setState('speaking'); await say(lastAI.text, 'en');
+  for (const question of q) {
+    if (!active || !uc) break;
+    renderTurn(); setState('speaking', `Question ${uc.qa.length + 1} of ${q.length}`);
+    await say(question, 'en');
+    if (!active || !uc) break;
+    const r = await captureAnswer({ maxMs: 45000, silence: 4000, waitMs: 10000, label: 'Answer' });
+    if (!uc || (!r && !active)) break;
+    uc.qa.push({ q: question, a: r ? r.text : '' });
+  }
+  if (!uc) return;
+  if (uc.qa.length < q.length) { uc = null; renderTurn(); setState('idle', 'Unit check paused. Start it again when you are ready.'); return; }
+  busy = true; setState('thinking', 'Checking your answers…');
+  const levelCheck = S.course.unit >= 11;
+  const e = await ask('unit_eval', { qa: uc.qa, levelCheck });
+  busy = false;
+  const c = e.unit_check || {}, tot = Math.max(0, +c.target_total || 0), ok = Math.min(tot, Math.max(0, +c.target_ok || 0)), acc = tot ? ok / tot : 0, done = c.task_done === true;
+  const ASP = ['range', 'accuracy', 'fluency', 'interaction', 'coherence'], asp = c.aspects || {};
+  const met = ASP.filter(k => asp[k] === 'meets' || asp[k] === 'above').length;
+  const nextLevel = () => { const i = LEVELS.indexOf(lvl()); if (i >= 3) { S.course.complete = true; return 'You passed B2 and finished the whole course!'; } S.course.level = LEVELS.at(i + 1); S.course.unit = 0; S.course.session = 0; return `You are now at level ${S.course.level}. Next: Unit 1${curUnit().title ? ', ' + curUnit().title : ''}.`; };
+  let note;
+  if (levelCheck) {
+    if (done && acc >= .8 && met >= 4) note = 'Level check passed. ' + nextLevel();
+    else {
+      ASP.filter(k => asp[k] === 'below').forEach(k => addReview('pattern', `${k[0].toUpperCase() + k.slice(1)} at level ${lvl()}`));
+      S.course.session = 3;
+      note = `Not yet. ${met} of 5 speaking aspects meet ${lvl()}. We will practise a little more and try again.`;
+    }
+  } else if (done && acc >= .8) {
+    S.course.unit++; S.course.session = 0; note = `Passed. Next: Unit ${S.course.unit + 1}${curUnit().title ? ', ' + curUnit().title : ''}.`;
+  } else if (acc >= .5 || (done && !tot)) {
+    addReview('pattern', `${curUnit().grammar?.focus || 'unit target pattern'} (${unitId()})`);
+    S.course.unit++; S.course.session = 0;
+    note = 'Almost there. You move on, and the target pattern goes into your review list.';
+  } else { S.course.session = 0; note = 'Not yet. We will practise this unit again before the next check.'; }
+  uc.result = { done, acc, tot, note, aspects: levelCheck ? ASP.map(k => [k, asp[k] || 'not judged']) : null };
+  save(); renderNotes();
+  absorb({ reply: String(e.reply || note), reply_lang: 'en', mistake: e.mistake || '' }, () => { active = false; setState('idle', note); });
+}
+
 /* ---------- start ---------- */
 async function greet(note) {
   if (S.lastGreetDay === todayStr()) { setState('idle', S.today.done ? 'Today’s goal is done. Tap to keep practising.' : 'Welcome back. Tap epigram to continue.'); return; }
   S.lastGreetDay = todayStr(); save();
+  if (S.mode === 'course' && !S.course) { offer = true; renderTurn(); setState('idle', 'Choose how to start the course'); return; }
   busy = true; setState('thinking', 'Epigram is preparing today’s greeting…');
   const d = await ask('greeting'); busy = false; absorb(d);
   if (note) setState('idle', note);
 }
+/* ---------- sign-in (Supabase email link) ---------- */
+function showAuth(state = 'login') {
+  const t = { login: ['Sign in to Epigram', 'Enter your email. We will send you a link to sign in, no password needed.'], sent: ['Check your email', 'Open the link we sent on this device to sign in. You can close this message.'], blocked: ['Not on the list yet', `This email${user?.email ? ` (${user.email})` : ''} is not on the Epigram list. Ask the owner to add it, then sign in again.`] }[state] || [];
+  $('aTitle').textContent = t[0]; $('aText').textContent = t[1]; $('aMsg').textContent = '';
+  $('aField').hidden = state !== 'login'; $('aSend').hidden = state !== 'login'; $('aOut').hidden = state === 'login';
+  $('auth').classList.add('open');
+  if (state === 'login') $('aEmail').focus();
+}
+$('aform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = $('aEmail').value.trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { $('aMsg').textContent = 'Please enter a valid email address.'; return; }
+  $('aSend').disabled = true; $('aMsg').textContent = 'Sending…';
+  const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
+  $('aSend').disabled = false;
+  if (error) { $('aMsg').textContent = /not authorized/i.test(error.message) ? 'This email cannot receive login links yet. Ask the owner to set up email sending.' : /rate limit/i.test(error.message) ? 'Too many login emails right now. Please wait a while and try again.' : error.message; return; }
+  showAuth('sent');
+});
+$('aOut').addEventListener('click', async () => { if (sb) await sb.auth.signOut(); user = null; showAuth('login'); });
+$('signOut').addEventListener('click', async () => {
+  await pushRemote(); await sb.auth.signOut();
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  location.reload();
+});
+let started = false, loginBusy = false;
+async function afterLogin(session) {
+  if (started || loginBusy) return;
+  loginBusy = true;
+  user = session.user;
+  const { data: ok } = await sb.rpc('is_allowed');
+  loginBusy = false;
+  if (ok !== true) { showAuth('blocked'); return; }
+  if (started) return;
+  started = true;
+  $('auth').classList.remove('open');
+  try { await pullRemote(); } catch (e) {}
+  $('acct').textContent = `Signed in as ${user.email}. Your progress is saved to your account.`; $('acct').className = ''; $('signOut').hidden = false;
+  boot();
+}
+async function init() {
+  let cfg = null;
+  try { const r = await fetch('/api/config'); if (r.ok) cfg = await r.json(); } catch (e) {}
+  if (!cfg || !cfg.url || !window.supabase) { PREVIEW = true; boot(); return; }
+  sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  sb.auth.onAuthStateChange((ev, session) => { if (session && (ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION')) setTimeout(() => afterLogin(session), 0); });
+  const { data } = await sb.auth.getSession();
+  if (data.session) afterLogin(data.session); else showAuth('login');
+}
+
 function boot() {
   if (S.today.date !== todayStr()) S.today = { date: todayStr(), used: 0, done: false };
   renderNotes(); renderTurn();
@@ -536,12 +920,22 @@ function demoReply(type) {
   if (type === 'greeting') { const h = new Date().getHours(), rp = S.lastSummary?.repeat; return { reply: `${h < 11 ? 'Good morning' : h < 15 ? 'Good afternoon' : 'Good evening'}${nm}! ${rp ? `First, say yesterday's sentence for me: "${rp}"` : "Let's warm up. What did you do last night?"}`, reply_lang: 'en', topic: 'Daily routine', new_words: [{ word: 'warm up', meaning_id: 'pemanasan' }] }; }
   if (type === 'summary') return { reply: "Time's up for today. Great effort, see you tomorrow!", summary: { mistakes: ['Pakai past tense untuk kejadian lampau: "went", bukan "go".', 'Tambahkan "the" sebelum tempat tertentu: "the cinema".'], words: [{ word: 'relax', meaning_id: 'bersantai' }, { word: 'cinema', meaning_id: 'bioskop' }], repeat: 'Yesterday I went to the cinema with my friends.' } };
   if (type === 'switch' && S.mode === 'ielts') return { reply: "Let's practise IELTS Speaking Part 2. Read the cue card. You have one minute to prepare, then up to two minutes to speak.", reply_lang: 'en', topic: 'IELTS Part 2', task: { type: 'ielts2', prompt: 'Describe a place you like to visit in your free time. Say where it is, how often you go there, what you do there, and explain why you like it.', prep: 60, speak: 120 } };
-  if (type === 'switch' && S.mode === 'toefl') return { reply: "Let's try a TOEFL independent task. You have 15 seconds to prepare and 45 seconds to speak.", reply_lang: 'en', topic: 'TOEFL speaking', task: { type: 'toefl', prompt: 'Some people prefer to study alone, others in a group. Which do you prefer and why?', prep: 15, speak: 45 } };
+  if (type === 'switch' && S.mode === 'toefl') return { reply: 'TOEFL Speaking now has two tasks: Listen and Repeat, and Take an Interview. Pick one below to practise.', reply_lang: 'en', topic: 'TOEFL speaking' };
+  if (type === 'switch' && S.mode === 'course') { const u = curUnit(); return { reply: `Welcome to Unit ${(S.course?.unit || 0) + 1}${u.title ? ': ' + u.title : ''}. ${u.can_do ? 'Goal: ' + u.can_do + ' ' : ''}Let's start. What did you do yesterday evening?`, reply_lang: 'en', topic: u.title || 'Course' }; }
+  if (type === 'placement') { const n = pl ? pl.n : 0, qs = ['Tell me about the last weekend you really enjoyed.', 'Do you think it is better to work from home or at the office? Why?', 'Some people say social media makes us less social. Discuss both sides.', 'Where do you live, and what do you do every day?', 'What would you do if you had a whole month off work?', 'Describe a person who helped you a lot.']; return { reply: (n ? 'Thank you. ' : "Let's begin. ") + qs.at(n % qs.length), placement: { meets: n ? (lastUser?.text || '').split(/\s+/).length > 8 : null, asked_level: 'B1' } }; }
+  if (type === 'unit_check') return { reply: 'Unit check time. Answer 3 questions without help. Take your time.', task: { type: 'unit_check', questions: ['What did you do yesterday morning?', 'Where did you have lunch yesterday, and who were you with?', 'What did you do after work last night?'] } };
+  if (type === 'unit_eval') { const a = (uc?.qa || []).map(x => x.a).join(' '); const wrong = (a.match(/\b(go|eat|have|watch)\b/gi) || []).length, right = (a.match(/\b(went|ate|had|watched|got|came)\b/gi) || []).length; return { reply: 'Thank you. You told me about your day clearly. Keep using past forms for yesterday.', unit_check: { task_done: a.split(/\s+/).length > 12, target_ok: right, target_total: right + wrong, aspects: { range: 'meets', accuracy: wrong ? 'below' : 'meets', fluency: 'meets', interaction: 'meets', coherence: 'above' } } }; }
+  if (type === 'toefl_lr') return { reply: 'You will hear 7 sentences. Repeat each one exactly.', task: { type: 'toefl_lr', sentences: ['The library opens at eight.', 'Please bring your student card.', 'The lecture was moved to Room 204.', 'I need to finish my lab report tonight.', 'The bookstore is next to the main cafeteria.', 'Could you tell me where the registration office is?', 'Students should submit their assignments before the deadline on Friday.'] } };
+  if (type === 'toefl_int') return { reply: 'There are 4 questions. Answer each in about 45 seconds, with no preparation time.', task: { type: 'toefl_int', questions: ['How do you usually prepare for an important exam?', 'Tell me about a place on campus or at work where you like to study.', 'Some students prefer online classes. What do you think, and why?', 'Should universities require students to join clubs? Explain your opinion.'] } };
+  if (type === 'toefl_eval') return { reply: 'Good effort. Next time, give one specific example to support each opinion.', mistake: 'Gunakan "studied" untuk kejadian lampau, bukan "study".', band: { scale: 'TOEFL Speaking estimate (1-6)', items: [{ label: 'Clear communication', score: '4' }, { label: 'Vocabulary and grammar', score: '3.5' }], note: 'Estimate from your words only, not an official score.' } };
   if (type === 'switch') return { reply: 'Back to daily conversation. How was your day?', reply_lang: 'en', topic: 'Daily routine' };
   const u = lastUser?.text || '';
   if (ID.test(u)) return { reply: 'Tidak apa-apa pakai bahasa Indonesia dulu. Coba ucapkan versi Inggrisnya pelan-pelan, lalu kita lanjut.', reply_lang: 'id', say_it: 'After work, I usually take a rest and have dinner with my family.', topic: 'Daily routine', new_words: [{ word: 'take a rest', meaning_id: 'beristirahat' }] };
-  if (/\bi go\b/i.test(u)) return { reply: 'Almost! So, what did you watch?', reply_lang: 'en', correction: u.replace(/\bgo\b/i, 'went').replace(/\bto cinema\b/i, 'to the cinema'), mistake: 'Pakai past tense untuk kejadian lampau: "went", bukan "go".', topic: 'Movies', new_words: [{ word: 'cinema', meaning_id: 'bioskop' }] };
-  if (S.mode !== 'daily' && u.split(/\s+/).length > 12) return { reply: 'Well done. Here is a quick estimate of that answer. Next time, add one more specific example.', reply_lang: 'en', topic: S.mode.toUpperCase(), band: S.mode === 'toefl' ? { scale: 'TOEFL estimate (0–4)', items: [{ label: 'Delivery', score: '3' }, { label: 'Language use', score: '3' }, { label: 'Topic development', score: '2.5' }] } : { scale: 'IELTS band estimate', items: [{ label: 'Fluency and coherence', score: '6.0' }, { label: 'Lexical resource', score: '6.0' }, { label: 'Grammatical range and accuracy', score: '5.5' }, { label: 'Pronunciation', score: 'Not assessed' }] } };
+  const due = dueReview();
+  if (due.length && u.split(/\s+/).length > 4 && !/\bi go\b/i.test(u)) return { reply: `Nice! That was one of your review items. Now, ${due.length > 1 ? `can you use "${due.at(1).text}" in a sentence?` : 'tell me one more thing about your day.'}`, reply_lang: 'en', review: [{ id: due.at(0).id, ok: true }], target: S.mode === 'course' ? 'ok' : '', topic: 'Review' };
+  if (S.mode === 'course' && /\bi go\b/i.test(u) && !S.history.slice(-3).some(m => m.role === 'assistant' && /try again|Yesterday I…\?/.test(m.text))) return { reply: 'Almost! Try again: Yesterday I…?', reply_lang: 'en', mistake: 'Ini kejadian kemarin. Kata kerjanya perlu bentuk lampau.', target: 'wrong', error_type: 'past tense', topic: curUnit().title || 'Course' };
+  if (/\bi go\b/i.test(u)) return { reply: 'Almost! So, what did you watch?', reply_lang: 'en', correction: u.replace(/\bgo\b/i, 'went').replace(/\bto cinema\b/i, 'to the cinema'), mistake: 'Pakai past tense untuk kejadian lampau: "went", bukan "go".', target: 'wrong', error_type: 'past tense', topic: 'Movies', new_words: [{ word: 'cinema', meaning_id: 'bioskop' }] };
+  if (S.mode === 'ielts' && u.split(/\s+/).length > 12) return { reply: 'Well done. Here is a quick estimate of that answer. Next time, add one more specific example.', reply_lang: 'en', topic: 'IELTS', band: { scale: 'IELTS band estimate', items: [{ label: 'Fluency and coherence', score: '6.0' }, { label: 'Lexical resource', score: '6.0' }, { label: 'Grammatical range and accuracy', score: '5.5' }, { label: 'Pronunciation', score: 'Not assessed' }] } };
   return { reply: 'That sounds nice! What do you usually do to relax on the weekend?', reply_lang: 'en', topic: 'Daily routine', new_words: [{ word: 'relax', meaning_id: 'bersantai' }] };
 }
 
@@ -559,20 +953,35 @@ document.querySelectorAll('.modes button').forEach(b => b.addEventListener('clic
   if (S.mode === b.dataset.mode || busy) return;
   S.mode = b.dataset.mode; save(); renderNotes();
   if (synth) synth.cancel();
+  if (capture) resolveCapture(null);
   stopRec(); clearInterval(prepTimer);
-  lastUser = null; summary = null; task = null; busy = true; setState('thinking');
+  pl = null; lr = null; iv = null; uc = null; offer = false;
+  lastUser = null; summary = null; task = null;
+  if (S.mode === 'course' && !S.course) { lastAI = null; offer = true; renderTurn(); setState('idle', 'Choose how to start the course'); return; }
+  busy = true; setState('thinking');
   const d = await ask('switch'); busy = false; absorb(d);
 }));
 $('turn').addEventListener('click', e => {
   if (e.target.id === 'keep') { summary = null; renderTurn(); active = true; listen(); }
   if (e.target.id === 'closeSum') { summary = null; renderTurn(); }
+  const id = e.target.closest('button')?.id;
+  if (id === 'plStart') { active = true; startPlacement(); }
+  if (id === 'startA1') { active = true; S.course = { level: 'A1', unit: 0, session: 0, placed: null, complete: false }; save(); renderNotes(); startCourse(); }
+  if (id === 'lrBtn' || id === 'lrAgain') { if (synth) synth.cancel(); stopRec(); lr = null; runLR(); }
+  if (id === 'lrClose') { lr = null; renderTurn(); }
+  if (id === 'ucBtn') { if (synth) synth.cancel(); stopRec(); runUC(); }
+  if (id === 'ucClose') { uc = null; renderTurn(); }
+  if (id === 'ivBtn') { if (synth) synth.cancel(); stopRec(); runIV(); }
 });
 const toggleNotes = o => { $('notes').classList.toggle('open', o); $('notesBtn').setAttribute('aria-expanded', o); };
 $('notesBtn').addEventListener('click', () => toggleNotes(!$('notes').classList.contains('open')));
 $('closeNotes').addEventListener('click', () => toggleNotes(false));
 $('editProfile').addEventListener('click', () => { toggleNotes(false); openProfile(); });
 if (synth) synth.onvoiceschanged = () => {};
-boot();
+LEVELS.forEach(L => fetch(`curriculum/${L.toLowerCase()}.json`).then(r => r.json()).then(j => { LU[L] = j.units.map(u => ({ ...u, level: j.level })); renderNotes(); renderTurn(); }).catch(() => {}));
+['ielts', 'toefl'].forEach(k => fetch(`curriculum/${k}.json`).then(r => r.json()).then(j => { BANK[k] = j; }).catch(() => {}));
+if (S.course && !S.course.level) { S.course.level = 'A1'; save(); }
+init();
 }
 </script>
 </body>

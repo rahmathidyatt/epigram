@@ -1,0 +1,126 @@
+{
+  "level": "A1",
+  "title": "Survive simple conversations",
+  "units": [
+    {
+      "id": "A1-01", "title": "Introducing yourself",
+      "can_do": "Can introduce themselves and say where they live and what they do.",
+      "task": "Introduce yourself to a new colleague: name, where you live, what you do.",
+      "grammar": { "focus": "verb be (am/is/are), subject pronouns", "prompt_on": ["verb be"] },
+      "vocab": ["name", "live", "from", "work", "student", "nice to meet you", "colleague", "city"],
+      "pronunciation": "final -s and -z sounds (is, lives)",
+      "id_errors": ["missing verb be (I student)", "missing subject"],
+      "listen_repeat": ["My name is Dina.", "I live in Bogor.", "Nice to meet you too."]
+    },
+    {
+      "id": "A1-02", "title": "Your job and workplace",
+      "can_do": "Can say what their job is and describe their workplace simply.",
+      "task": "Explain what you do at work and where your office is.",
+      "grammar": { "focus": "present simple with I/you/we/they", "prompt_on": ["present simple"] },
+      "vocab": ["office", "job", "team", "help", "check", "register", "customer", "every day"],
+      "pronunciation": "word stress on job words (OFFice, CUStomer)",
+      "id_errors": ["missing article before job (I am staff)", "present form agreement"],
+      "listen_repeat": ["I work in an office.", "We help our customers every day.", "My team is very friendly."]
+    },
+    {
+      "id": "A1-03", "title": "Daily routine",
+      "can_do": "Can describe their daily routine using times.",
+      "task": "Describe your normal weekday from morning to night.",
+      "grammar": { "focus": "present simple he/she/it + -s, telling the time", "prompt_on": ["third person -s"] },
+      "vocab": ["get up", "have breakfast", "go to work", "finish", "come home", "o'clock", "usually", "before"],
+      "pronunciation": "third person -s ending (works, goes, watches)",
+      "id_errors": ["missing -s with he/she", "wrong preposition of time"],
+      "listen_repeat": ["I get up at six o'clock.", "She goes to work by bus.", "He usually comes home at seven."]
+    },
+    {
+      "id": "A1-04", "title": "Family and people close to you",
+      "can_do": "Can talk about family members and people they know.",
+      "task": "Tell Epigram about your family or the people you live with.",
+      "grammar": { "focus": "possessives (my/his/her, 's) and regular plurals", "prompt_on": ["plural nouns"] },
+      "vocab": ["parents", "brother", "sister", "older", "younger", "married", "children", "friend"],
+      "pronunciation": "the /v/ sound (have, live, very)",
+      "id_errors": ["missing plural -s (two brother)", "he/she confusion"],
+      "listen_repeat": ["I have two brothers.", "My sister is older than me.", "Her children live in Bogor."]
+    },
+    {
+      "id": "A1-05", "title": "Home and neighbourhood",
+      "can_do": "Can describe their home and the area where they live.",
+      "task": "Describe your home and what is near it.",
+      "grammar": { "focus": "there is / there are, prepositions of place", "prompt_on": ["there is / there are"] },
+      "vocab": ["near", "next to", "opposite", "market", "mosque", "park", "quiet", "busy"],
+      "pronunciation": "final consonant clusters (next, rest, want)",
+      "id_errors": ["have instead of there is (in my house have)", "missing plural after there are"],
+      "listen_repeat": ["There is a market near my house.", "There are two parks in my area.", "The street is quiet at night."]
+    },
+    {
+      "id": "A1-06", "title": "Ordering food and drinks",
+      "can_do": "Can order food and drinks and ask simple questions about a menu.",
+      "task": "Order lunch for yourself and a friend at a cafe.",
+      "grammar": { "focus": "a/an/the, some, I'd like", "prompt_on": ["articles a/an/the"] },
+      "vocab": ["I'd like", "menu", "spicy", "without", "bill", "water", "rice", "how much"],
+      "pronunciation": "long and short vowels (ship/sheep, full/fool)",
+      "id_errors": ["missing article (I want coffee one)", "direct translation of minta"],
+      "listen_repeat": ["I'd like a glass of water, please.", "Can I have the bill?", "Is the chicken spicy?"]
+    },
+    {
+      "id": "A1-07", "title": "Shopping and prices",
+      "can_do": "Can ask about prices and quantities and buy simple things.",
+      "task": "Buy a few things at a shop and ask about prices and sizes.",
+      "grammar": { "focus": "numbers, how much / how many, this/these", "prompt_on": ["how much / how many"] },
+      "vocab": ["price", "cheap", "expensive", "size", "pay", "cash", "discount", "thousand"],
+      "pronunciation": "-teen and -ty numbers (fifteen/fifty)",
+      "id_errors": ["how much with countable nouns", "plural after numbers"],
+      "listen_repeat": ["How much is this shirt?", "I'll pay by cash.", "Fifteen, not fifty."]
+    },
+    {
+      "id": "A1-08", "title": "Yesterday",
+      "can_do": "Can say what they did yesterday in simple sentences.",
+      "task": "Tell Epigram about your day yesterday from morning to night.",
+      "grammar": { "focus": "past simple, common regular and irregular verbs", "prompt_on": ["past simple"] },
+      "vocab": ["yesterday", "last night", "went", "got up", "had lunch", "came home", "watched", "finished"],
+      "pronunciation": "-ed endings /t/ /d/ /ɪd/",
+      "id_errors": ["present form for past events (yesterday I go)", "missing -ed"],
+      "listen_repeat": ["I got up at six yesterday.", "We had lunch near the office.", "I watched a film last night."]
+    },
+    {
+      "id": "A1-09", "title": "Weekends and free time",
+      "can_do": "Can talk about free-time activities and how often they do them.",
+      "task": "Tell Epigram what you usually do on Sundays and what you like doing.",
+      "grammar": { "focus": "adverbs of frequency, like + -ing", "prompt_on": ["like + -ing"] },
+      "vocab": ["always", "often", "sometimes", "never", "play football", "relax", "hang out", "weekend"],
+      "pronunciation": "question intonation (Do you...? rising)",
+      "id_errors": ["adverb position (I go always)", "like + base verb"],
+      "listen_repeat": ["I often play football on Sundays.", "Do you like cooking?", "I never work on Sundays."]
+    },
+    {
+      "id": "A1-10", "title": "Directions and transport",
+      "can_do": "Can ask for and give simple directions and talk about transport.",
+      "task": "Explain to a visitor how to get from the toll gate to your office.",
+      "grammar": { "focus": "imperatives, prepositions of movement", "prompt_on": ["imperatives"] },
+      "vocab": ["turn left", "turn right", "go straight", "traffic light", "take", "minutes", "far", "corner"],
+      "pronunciation": "voiced final consonants (bag/back, road/rote)",
+      "id_errors": ["you must + verb for directions", "missing 'the'"],
+      "listen_repeat": ["Go straight and turn left.", "It's next to the traffic light.", "It takes ten minutes by car."]
+    },
+    {
+      "id": "A1-11", "title": "Abilities and simple plans",
+      "can_do": "Can say what they can and can't do and what they want to do.",
+      "task": "Tell Epigram three things you can do well and one thing you want to learn this year.",
+      "grammar": { "focus": "can / can't, want to", "prompt_on": ["can + base verb"] },
+      "vocab": ["can", "can't", "speak", "drive", "cook", "want to", "learn", "this year"],
+      "pronunciation": "weak and strong forms of can",
+      "id_errors": ["can + to (I can to drive)", "want + base verb without to"],
+      "listen_repeat": ["I can drive a car.", "I can't cook very well.", "I want to learn English this year."]
+    },
+    {
+      "id": "A1-12", "title": "A1 review",
+      "can_do": "Can combine A1 skills in a short everyday conversation.",
+      "task": "Have a short conversation about yourself, your work, your home and yesterday.",
+      "grammar": { "focus": "review of units 1-11", "prompt_on": ["past simple", "third person -s", "verb be"] },
+      "vocab": [],
+      "pronunciation": "review: endings and clusters",
+      "id_errors": ["review the learner's most frequent mistakes"],
+      "listen_repeat": ["My name is Dina and I work in Bogor.", "Yesterday I went home late.", "There is a park near my house."]
+    }
+  ]
+}

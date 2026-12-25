@@ -1,0 +1,126 @@
+{
+  "level": "B2",
+  "title": "Discuss and argue",
+  "units": [
+    {
+      "id": "B2-01", "title": "Describing trends and data",
+      "can_do": "Can describe changes and trends in numbers clearly and accurately.",
+      "task": "Describe how something has changed over time, such as sales, prices or app users, using real or example numbers.",
+      "grammar": { "focus": "language of change (rose sharply, a slight decrease), prepositions with numbers (by, to, from)", "prompt_on": ["language of change"] },
+      "vocab": ["increase", "decrease", "steadily", "sharply", "peak", "fluctuate", "by", "compared with"],
+      "pronunciation": "saying large numbers and percentages",
+      "id_errors": ["increase until instead of increase to", "percent vs percentage"],
+      "listen_repeat": ["Sales rose sharply in the first quarter.", "The number of users fell by fifteen percent.", "Prices reached a peak in December."]
+    },
+    {
+      "id": "B2-02", "title": "Both sides of an issue",
+      "can_do": "Can present advantages and disadvantages and reach a balanced conclusion.",
+      "task": "Discuss both sides of an issue, such as social media for teenagers, and give your conclusion.",
+      "grammar": { "focus": "hedging and discourse markers (it could be argued, however, whereas)", "prompt_on": ["hedging / contrast markers"] },
+      "vocab": ["however", "whereas", "it could be argued", "to some extent", "on balance", "drawback", "benefit", "outweigh"],
+      "pronunciation": "contrastive intonation",
+      "id_errors": ["although ... but in one sentence", "overly absolute claims"],
+      "listen_repeat": ["It could be argued that social media connects people.", "However, it can also be addictive.", "On balance, I think the benefits outweigh the drawbacks."]
+    },
+    {
+      "id": "B2-03", "title": "Regrets and past possibilities",
+      "can_do": "Can talk about past regrets and how things could have been different.",
+      "task": "Talk about a decision you regret or a lucky moment, and how life might be different.",
+      "grammar": { "focus": "third conditional, mixed conditionals, wish + past perfect", "prompt_on": ["third conditional"] },
+      "vocab": ["regret", "if I had known", "would have", "wish", "turning point", "opportunity", "chose", "otherwise"],
+      "pronunciation": "contractions would've, I'd have",
+      "id_errors": ["if I would have known", "would have + past simple"],
+      "listen_repeat": ["If I had known earlier, I would have applied.", "I wish I had studied harder at school.", "If I hadn't moved, I wouldn't have this job now."]
+    },
+    {
+      "id": "B2-04", "title": "Speculating",
+      "can_do": "Can speculate about causes and explanations with different degrees of certainty.",
+      "task": "Look at a situation (a colleague is late, sales dropped) and speculate about the reasons.",
+      "grammar": { "focus": "modals of deduction (must, might, can't, must have)", "prompt_on": ["modals of deduction"] },
+      "vocab": ["must be", "might have", "can't be", "probably", "likely", "reason", "explanation", "evidence"],
+      "pronunciation": "weak forms of modals (must've, might've)",
+      "id_errors": ["must for possibility", "can't have vs mustn't have"],
+      "listen_repeat": ["He must be stuck in traffic.", "They might have forgotten the meeting.", "It can't be true; I saw him this morning."]
+    },
+    {
+      "id": "B2-05", "title": "Job interview",
+      "can_do": "Can answer job interview questions with relevant detail and examples.",
+      "task": "Answer interview questions for a data analyst or IT support role, giving examples from your experience.",
+      "grammar": { "focus": "mixing tenses for experience, results and plans", "prompt_on": ["tense consistency"] },
+      "vocab": ["responsible for", "achieved", "handled", "strength", "weakness", "team player", "deadline", "result"],
+      "pronunciation": "clear, steady delivery under pressure",
+      "id_errors": ["present tense for past achievements", "very general answers without examples"],
+      "listen_repeat": ["I was responsible for more than two hundred clients.", "One of my strengths is organising data.", "As a result, we finished the project early."]
+    },
+    {
+      "id": "B2-06", "title": "Explaining complex processes",
+      "can_do": "Can explain a complex process or system clearly to a non-expert.",
+      "task": "Explain how a system you know works, such as a database, a payment process or an app, to someone with no background.",
+      "grammar": { "focus": "advanced passive (has been, is being, needs to be) and nominalisation", "prompt_on": ["advanced passive"] },
+      "vocab": ["is stored", "is being processed", "needs to be", "in other words", "basically", "the purpose of", "input", "output"],
+      "pronunciation": "grouping words into meaningful chunks",
+      "id_errors": ["missing be in continuous passive", "too much jargon"],
+      "listen_repeat": ["The data is stored in a central database.", "Your request is being processed right now.", "In other words, nothing needs to be installed."]
+    },
+    {
+      "id": "B2-07", "title": "Environment and society",
+      "can_do": "Can discuss abstract social topics and support ideas with arguments.",
+      "task": "Discuss an environmental or social problem in your city and possible solutions.",
+      "grammar": { "focus": "complex sentences for abstract ideas (not only... but also, the more... the more)", "prompt_on": ["complex sentences"] },
+      "vocab": ["pollution", "awareness", "sustainable", "government", "responsibility", "long-term", "impact", "policy"],
+      "pronunciation": "rhythm in long, complex sentences",
+      "id_errors": ["the more ... the more structure errors", "subject missing in long sentences"],
+      "listen_repeat": ["Not only is traffic slow, but it also causes pollution.", "The more people use public transport, the cleaner the air will be.", "It's everyone's responsibility, not just the government's."]
+    },
+    {
+      "id": "B2-08", "title": "Negotiating",
+      "can_do": "Can negotiate politely to reach an agreement.",
+      "task": "Negotiate a price, a deadline or a schedule with Epigram until you both agree.",
+      "grammar": { "focus": "diplomatic language (would it be possible, I was wondering if)", "prompt_on": ["diplomatic requests"] },
+      "vocab": ["would it be possible", "I was wondering if", "compromise", "offer", "flexible", "in return", "deal", "terms"],
+      "pronunciation": "polite but firm intonation",
+      "id_errors": ["too direct demands", "I want for requests"],
+      "listen_repeat": ["Would it be possible to extend the deadline?", "I was wondering if you could lower the price.", "If you agree to that, we can offer free delivery in return."]
+    },
+    {
+      "id": "B2-09", "title": "Emphasis and nuance",
+      "can_do": "Can emphasise points and express fine shades of meaning.",
+      "task": "Explain what you really value in a job or a place to live, emphasising the most important points.",
+      "grammar": { "focus": "cleft sentences (what I really need is), intensifiers and softeners", "prompt_on": ["cleft sentences"] },
+      "vocab": ["what I really", "the thing is", "absolutely", "slightly", "fairly", "particularly", "essential", "matters"],
+      "pronunciation": "contrastive stress for emphasis",
+      "id_errors": ["very + extreme adjectives (very excellent)", "cleft sentences without be"],
+      "listen_repeat": ["What I really need is a quiet place to work.", "The thing is, the salary isn't everything.", "It's absolutely essential to have good colleagues."]
+    },
+    {
+      "id": "B2-10", "title": "Paraphrasing",
+      "can_do": "Can rephrase ideas in different words when they don't know a word or need to clarify.",
+      "task": "Explain five words or ideas without using the word itself, then rephrase your own sentences in a different way.",
+      "grammar": { "focus": "synonyms and alternative structures (in other words, what I mean is)", "prompt_on": ["paraphrasing"] },
+      "vocab": ["in other words", "what I mean is", "it's a kind of", "to put it another way", "similar to", "the opposite of", "basically", "describe"],
+      "pronunciation": "fluency while rephrasing",
+      "id_errors": ["switching to Indonesian when a word is missing", "repeating the same words"],
+      "listen_repeat": ["It's a kind of tool you use to measure things.", "To put it another way, the plan didn't work.", "What I mean is that we need more time."]
+    },
+    {
+      "id": "B2-11", "title": "Long turn and follow-up",
+      "can_do": "Can speak at length on a topic and handle follow-up questions.",
+      "task": "Speak for two minutes on a topic, then answer three deeper follow-up questions.",
+      "grammar": { "focus": "review of complex structures in extended speech", "prompt_on": ["complex sentences"] },
+      "vocab": ["that's an interesting question", "it depends on", "generally speaking", "in the long run", "personally", "to be honest", "a good example is", "overall"],
+      "pronunciation": "keeping a steady pace in long answers",
+      "id_errors": ["very short follow-up answers", "losing structure in long answers"],
+      "listen_repeat": ["That's an interesting question; it depends on the situation.", "Generally speaking, people prefer convenience.", "In the long run, I think it will change."]
+    },
+    {
+      "id": "B2-12", "title": "Final simulation",
+      "can_do": "Can take part in an extended discussion on familiar and abstract topics.",
+      "task": "Complete a full speaking simulation: personal questions, a long turn, and a discussion of abstract ideas.",
+      "grammar": { "focus": "review of B2 units", "prompt_on": ["third conditional", "modals of deduction", "hedging / contrast markers"] },
+      "vocab": [],
+      "pronunciation": "review: stress, rhythm and clarity",
+      "id_errors": ["review the learner's most frequent mistakes"],
+      "listen_repeat": ["If I had started earlier, I would have finished by now.", "It could be argued that technology makes us lazy.", "What really matters is how we use it."]
+    }
+  ]
+}

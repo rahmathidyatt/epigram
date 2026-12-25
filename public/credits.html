@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Epigram Credits</title>
+<link rel="icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain, honest credits page in the same quiet style as Epigram
+   IDEA: the back page of a small book: who made what possible
+   PICTURE: the brown epigram mark at the top, then a calm list
+   COLOUR and TYPE: white, mocha brown #5a3e2b, soft grey; Plus Jakarta Sans
+   LAYOUT: one centred column, sections with short lists */
+:root{--ink:#1d1a17;--soft:#8a837c;--line:#ece8e3;--brown:#5a3e2b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:32px 20px 56px}
+.mark{width:56px;height:56px;border-radius:30%;background:var(--brown);display:grid;place-items:center;color:#f6ede4;font-weight:500;font-size:13px}
+h1{font-size:32px;line-height:1.1;font-weight:600;margin:18px 0 6px}
+.lead{color:var(--soft);margin:0 0 28px}
+h2{font-size:17px;font-weight:600;margin:28px 0 8px}
+ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+li{border-bottom:1px solid var(--line);padding-bottom:12px}
+li small{display:block;color:var(--soft);font-size:14px}
+a{color:var(--brown)}
+.back{display:inline-block;margin-top:32px;min-height:44px;line-height:44px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="mark" aria-hidden="true">epigram</div>
+  <h1>Credits and sources</h1>
+  <p class="lead">What Epigram is built on, and where its learning material comes from.</p>
+
+  <h2>Learning content</h2>
+  <ul>
+    <li>Course units, practice sentences, IELTS-style cue cards and TOEFL-style practice sets
+      <small>Written originally for Epigram. They follow public descriptions of the tests but are not official test material.</small></li>
+    <li><a href="https://www.coe.int/en/web/common-european-framework-reference-languages">Common European Framework of Reference for Languages (CEFR), Companion Volume 2020</a>
+      <small>Council of Europe. Used as the reference for levels A1 to B2 and for the speaking aspects in placement and level checks.</small></li>
+    <li><a href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-speaking">IELTS Speaking test format</a> and public assessment criteria
+      <small>Used as a reference for the practice format. IELTS is a registered trademark of its owners. Epigram is not affiliated with or endorsed by IELTS.</small></li>
+    <li><a href="https://www.ets.org/toefl/test-takers/ibt/about/content/speaking/">TOEFL iBT Speaking section</a> (format used since January 2026)
+      <small>Used as a reference for the practice format. TOEFL and TOEFL iBT are registered trademarks of ETS. Epigram is not affiliated with or endorsed by ETS.</small></li>
+  </ul>
+
+  <h2>Scores and feedback</h2>
+  <ul>
+    <li>All scores in Epigram are estimates
+      <small>They come from an AI reading your words and from simple automatic counts such as words per minute. They are not official IELTS, TOEFL or CEFR results, and pronunciation is not assessed.</small></li>
+  </ul>
+
+  <h2>Services</h2>
+  <ul>
+    <li>Conversation: Google Gemini, with Groq and OpenRouter as backups
+      <small>Your messages are sent to these services to create replies. On free plans, providers may use data to improve their products, so please do not share personal or sensitive information in your practice.</small></li>
+    <li>Speech to text: Whisper on Groq
+      <small>Your voice recording is sent only to turn it into text and is not stored by Epigram.</small></li>
+    <li>Voice: the speech voices built into your browser or device</li>
+    <li>Accounts and saved progress: Supabase · Hosting and reminders: Netlify</li>
+  </ul>
+
+  <h2>Design</h2>
+  <ul>
+    <li><a href="https://fonts.google.com/specimen/Plus+Jakarta+Sans">Plus Jakarta Sans</a>
+      <small>By Tokotype, under the SIL Open Font License 1.1.</small></li>
+  </ul>
+
+  <a class="back" href="./">Back to Epigram</a>
+</main>
+</body>
+</html>

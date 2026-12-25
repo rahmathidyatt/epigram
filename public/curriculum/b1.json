@@ -1,0 +1,126 @@
+{
+  "level": "B1",
+  "title": "Tell stories, explain and give opinions",
+  "units": [
+    {
+      "id": "B1-01", "title": "Your life story",
+      "can_do": "Can give an account of their life and experience, linking past and present.",
+      "task": "Tell the story of your education and work so far, and what you are doing now.",
+      "grammar": { "focus": "present perfect vs past simple (for, since, when)", "prompt_on": ["present perfect vs past simple"] },
+      "vocab": ["graduated", "since", "for", "so far", "moved", "joined", "experience", "degree"],
+      "pronunciation": "weak forms of have / has",
+      "id_errors": ["present perfect with a finished time (I have graduated in 2020)", "since + duration"],
+      "listen_repeat": ["I graduated in 2020 and moved here last year.", "I've worked in this company since March.", "So far, it has been a great experience."]
+    },
+    {
+      "id": "B1-02", "title": "Telling a story",
+      "can_do": "Can narrate a story or event in sequence with background details.",
+      "task": "Tell Epigram about something surprising or funny that happened to you.",
+      "grammar": { "focus": "past continuous and past simple, story linkers", "prompt_on": ["past continuous"] },
+      "vocab": ["suddenly", "while", "when", "at first", "in the end", "luckily", "realised", "happened"],
+      "pronunciation": "pausing and grouping words in a story",
+      "id_errors": ["past continuous for short actions", "missing was/were"],
+      "listen_repeat": ["I was driving home when it started to rain.", "While we were waiting, the lights went out.", "In the end, everything was fine."]
+    },
+    {
+      "id": "B1-03", "title": "Explaining a process at work",
+      "can_do": "Can explain how a process works, step by step.",
+      "task": "Explain a process you handle at work from beginning to end, for example how a new team member is registered.",
+      "grammar": { "focus": "passive voice (present and past simple)", "prompt_on": ["passive voice"] },
+      "vocab": ["is checked", "is sent", "form", "approved", "step", "then", "after that", "submitted"],
+      "pronunciation": "stressing the key words in each step",
+      "id_errors": ["missing be in passive (the form checked)", "wrong participle"],
+      "listen_repeat": ["First, the form is filled in by the new agent.", "Then it is checked and sent to the head office.", "The results were announced last Friday."]
+    },
+    {
+      "id": "B1-04", "title": "Then and now",
+      "can_do": "Can compare past habits and situations with the present.",
+      "task": "Compare your life five years ago with your life now.",
+      "grammar": { "focus": "used to / didn't use to", "prompt_on": ["used to"] },
+      "vocab": ["used to", "anymore", "these days", "nowadays", "changed", "habit", "compared to", "different"],
+      "pronunciation": "used to /juːstə/",
+      "id_errors": ["use to in positive sentences", "used to for present habits"],
+      "listen_repeat": ["I used to live in Surabaya.", "I didn't use to drink coffee.", "Nowadays I don't have much free time anymore."]
+    },
+    {
+      "id": "B1-05", "title": "Imagining a different life",
+      "can_do": "Can talk about imaginary or unlikely situations.",
+      "task": "Answer: what would you do if you won a big prize, had a month off, or could live anywhere?",
+      "grammar": { "focus": "second conditional", "prompt_on": ["second conditional"] },
+      "vocab": ["if I had", "I would", "imagine", "travel", "afford", "dream", "probably", "instead"],
+      "pronunciation": "intonation in conditional sentences",
+      "id_errors": ["will in the if-clause", "if I would have"],
+      "listen_repeat": ["If I had more time, I would learn to cook.", "If I won the prize, I'd travel around Asia.", "What would you do if you were me?"]
+    },
+    {
+      "id": "B1-06", "title": "Opinions with reasons",
+      "can_do": "Can give and justify opinions on familiar topics.",
+      "task": "Give your opinion on working from home, with at least two reasons and an example.",
+      "grammar": { "focus": "opinion phrases, giving reasons and examples", "prompt_on": ["opinion + reason"] },
+      "vocab": ["in my opinion", "I believe", "because", "for example", "on the other hand", "advantage", "disadvantage", "agree"],
+      "pronunciation": "rhythm in longer sentences",
+      "id_errors": ["according to me", "missing reason or example"],
+      "listen_repeat": ["In my opinion, working from home saves a lot of time.", "For example, I don't have to commute.", "On the other hand, it can feel lonely."]
+    },
+    {
+      "id": "B1-07", "title": "Describing people and things in detail",
+      "can_do": "Can describe people, objects and places with extra details.",
+      "task": "Describe a person who has influenced you and a thing you use every day.",
+      "grammar": { "focus": "relative clauses (who, which, that, where)", "prompt_on": ["relative clauses"] },
+      "vocab": ["who", "which", "where", "patient", "reliable", "inspiring", "useful", "influence"],
+      "pronunciation": "the /ð/ and /θ/ sounds (that, think)",
+      "id_errors": ["which for people", "repeating the pronoun (the man who he)"],
+      "listen_repeat": ["She's the teacher who helped me most.", "This is the app which I use every day.", "That's the place where we first met."]
+    },
+    {
+      "id": "B1-08", "title": "Solving problems at work",
+      "can_do": "Can discuss a problem and suggest solutions and their results.",
+      "task": "A deadline is in danger. Discuss the problem with Epigram and agree on a plan.",
+      "grammar": { "focus": "first conditional, making suggestions (why don't we, how about)", "prompt_on": ["first conditional"] },
+      "vocab": ["deadline", "suggest", "how about", "why don't we", "solution", "delay", "priority", "if we"],
+      "pronunciation": "intonation in suggestions",
+      "id_errors": ["will in the if-clause", "how about + base verb"],
+      "listen_repeat": ["If we start today, we'll finish on time.", "How about asking the team for help?", "Why don't we move the meeting to Monday?"]
+    },
+    {
+      "id": "B1-09", "title": "Reporting what people said",
+      "can_do": "Can pass on what someone else said or asked.",
+      "task": "Report a conversation or a meeting: who said what and what they asked.",
+      "grammar": { "focus": "reported speech (said, told, asked)", "prompt_on": ["reported speech"] },
+      "vocab": ["said that", "told me", "asked if", "explained", "mentioned", "promised", "announced", "reminded"],
+      "pronunciation": "stress shift in reported sentences",
+      "id_errors": ["said me", "no tense change where needed"],
+      "listen_repeat": ["She said that the meeting was cancelled.", "My manager told me to finish the report.", "He asked if I could help him."]
+    },
+    {
+      "id": "B1-10", "title": "Technology and learning",
+      "can_do": "Can talk about how they use technology and how they learn.",
+      "task": "Explain how you use technology to study or work, and what you would like to learn next.",
+      "grammar": { "focus": "gerunds and infinitives (enjoy doing, decide to do)", "prompt_on": ["gerund / infinitive"] },
+      "vocab": ["enjoy", "decide", "avoid", "plan to", "online course", "practise", "improve", "app"],
+      "pronunciation": "stress in compound nouns (ONline course, PHONE app)",
+      "id_errors": ["enjoy to do", "want + -ing"],
+      "listen_repeat": ["I enjoy learning new tools online.", "I've decided to take a data course.", "I try to avoid using my phone late at night."]
+    },
+    {
+      "id": "B1-11", "title": "A two-minute talk",
+      "can_do": "Can give a short prepared talk on a familiar topic with a clear structure.",
+      "task": "Talk for two minutes about a place, a person or an event that is important to you.",
+      "grammar": { "focus": "sequencing and organising language (first, then, finally, the main reason)", "prompt_on": ["sequencing words"] },
+      "vocab": ["first of all", "after that", "the main reason", "finally", "to sum up", "memorable", "describe", "special"],
+      "pronunciation": "fluency: fewer long pauses, natural fillers (well, let me think)",
+      "id_errors": ["firstly, secondly without content", "long silent pauses"],
+      "listen_repeat": ["First of all, I'd like to describe the place.", "The main reason I love it is the people.", "To sum up, it's a very special place for me."]
+    },
+    {
+      "id": "B1-12", "title": "B1 review",
+      "can_do": "Can tell stories, explain processes and defend opinions in one conversation.",
+      "task": "Tell a story from your life, explain a process you know, and give an opinion with reasons.",
+      "grammar": { "focus": "review of B1 units", "prompt_on": ["present perfect vs past simple", "passive voice", "second conditional"] },
+      "vocab": [],
+      "pronunciation": "review: rhythm and pausing",
+      "id_errors": ["review the learner's most frequent mistakes"],
+      "listen_repeat": ["I've lived here since 2024, and I used to live in Surabaya.", "The report is checked by my manager every Friday.", "If I had more time, I would study abroad."]
+    }
+  ]
+}

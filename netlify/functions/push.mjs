@@ -1,5 +1,6 @@
 // Epigram reminders: GET /api/push -> public VAPID key; POST /api/push -> subscribe / done / unsubscribe.
 // Subscriptions are kept in Netlify Blobs (free). The scheduled function remind.mjs sends the reminders.
+import { requireUser, denied } from '../lib/auth.mjs';
 import { getStore } from '@netlify/blobs';
 import { createHash } from 'node:crypto';
 
@@ -8,6 +9,8 @@ const okTime = t => /^([01]\d|2[0-3]):[0-5]\d$/.test(t || '');
 const okTz = tz => { try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); return true; } catch { return false; } };
 
 export default async (req) => {
+  const who = await requireUser(req);
+  if (!who.ok) return denied(who);
   const pub = process.env.VAPID_PUBLIC_KEY;
   if (!pub || !process.env.VAPID_PRIVATE_KEY) return Response.json({ error: 'VAPID keys are not set' }, { status: 500 });
   if (req.method === 'GET') return Response.json({ key: pub });
